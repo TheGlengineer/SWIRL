@@ -1,3 +1,5 @@
+More updates till coming! Apologies all for the delays, my full time job has been taking precedent for the last month or so but the backlog is very much so still active. (12/01/26)
+
 > [!NOTE]
 > **2.17.0** was tested on my own Dreamcast: a Retro PSU, GDEMU firmware 5.20.5, a stock Sega VMU and a VMU Pro, a
 > VGA cable to a monitor, and a 64 GB card that came from the openMenu Virtual Folder Bundle with 52 discs. Everything else was
