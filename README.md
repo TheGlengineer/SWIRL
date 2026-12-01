@@ -1,4 +1,4 @@
-More updates till coming! Apologies all for the delays, my full time job has been taking precedent for the last month or so but the backlog is very much so still active. (12/01/26)
+More updates still coming! Apologies all for the delays, my full time job has been taking precedent for the last month or so but the backlog is very much so still active. (12/01/26)
 
 > [!NOTE]
 > **2.17.0** was tested on my own Dreamcast: a Retro PSU, GDEMU firmware 5.20.5, a stock Sega VMU and a VMU Pro, a
