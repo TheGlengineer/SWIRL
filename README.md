@@ -3,7 +3,8 @@ More updates still coming! Apologies all for the delays, my full time job has be
 > [!NOTE]
 > **2.17.0** was tested on my own Dreamcast: a Retro PSU, GDEMU firmware 5.20.5, a stock Sega VMU and a VMU Pro, a
 > VGA cable to a monitor, and a 64 GB card that came from the openMenu Virtual Folder Bundle with 52 discs. Everything else was
-> proven in the emulator harness and the automated tests, not on a console. Read the
+> proven in the emulator harness and the automated tests, not on a console. **2.17.1** adds the scan progress and
+> report in Card Manager and the 50 Hz menu for European consoles, both proven in the tests and the emulator. Read the
 > [known limits](CHANGELOG.md#known-limits) before you report something; if it is not there, use
 > **Report a problem** in Card Manager (see [Troubleshooting](docs/TROUBLESHOOTING.md#reporting-a-problem)).
 
@@ -70,6 +71,7 @@ from .zip, .7z and .rar), fixes their names, fetches art, backs the card up and 
 - A VM2 or VMU Pro switches to each game's own memory card when the game starts, and SWIRL keeps a card of its own on it
 - Diagnostics: the warnings since power on in plain words, and the whole report as QR codes for a bug report
 - Menus and game descriptions in English, German, French, Spanish, Italian or Portuguese, following the console's own language setting or your choice
+- A 50 Hz menu for European consoles on a TV cable (System > TV refresh), for TVs that show 60 Hz washed out
 - Classic openMenu list, grid and GDMENU styles still one setting away
 
 **In SWIRL Card Manager (Windows, with macOS and Linux in beta)**
@@ -85,6 +87,7 @@ from .zip, .7z and .rar), fixes their names, fetches art, backs the card up and 
 - Your own menu music, VMU logo and backdrop pictures, collections, GDEMU settings, card names, safe eject and a card health check
 - New card from scratch (formats the card for GDEMU and fills it), full card backups to your PC, and restore
 - The menu that was on the card before SWIRL is kept, so going back to openMenu or GDMENU is always one click
+- Progress while a card is read, folder by folder; a disc that will not read is skipped with a warning, and a scan report you can copy or save
 - Report a problem: paste the QR codes from the Dreamcast, or drop photos, and get a ready to paste GitHub issue
 - The whole window in English, German, French, Spanish, Italian or Portuguese
 - Checks GitHub for new versions and updates itself

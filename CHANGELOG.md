@@ -3,6 +3,17 @@
 SWIRL (the menu) and SWIRL Card Manager share one version number. Card Manager patch releases (2.11.1)
 may ship without menu changes; the menu then keeps its major.minor version (2.11).
 
+## [2.17.1]
+
+Card Manager shows what it is doing while it reads a card, and European consoles get a 50 Hz menu. This release is 2.17.1-preview.2 as it stood on the preview channel for a month with no reports against it, plus this entry; the two preview entries below say what changed and how it was tested. In short: the SD card page shows a progress bar, the folder being read and a log line per folder; a disc that cannot be read in 30 seconds is skipped with a warning instead of holding the whole card; a scan that fails shows its log with **Copy scan report** and **Save scan report**; and on a European Dreamcast with a TV cable, System > TV refresh offers 50 Hz for TVs that show the 60 Hz menu with washed out colour.
+
+**Tested on:** the emulator harness and the Go suite as listed under each preview; the preview channel from 2026-11-05 to 2026-12-05. The TV refresh setting was proven in the emulator set up as a European console, not yet on a PAL console and TV: it is off unless you choose it, and holding B at power on puts the menu back at 60 Hz. Windows is the release; macOS and Linux Card Manager are betas until each has had a run on a real machine.
+
+### Known limits
+
+- At 50 Hz the menu's animations run about a sixth slower, since they count frames; music and the clock are not affected.
+- The known limits of [2.17.0](#2170) still apply.
+
 ## [2.17.1-preview.2]
 
 Card Manager says what it is doing while it reads a card, and tells on itself when it cannot. A report on r/dreamcast had Card Manager 2.16.1 and the 2.17 preview sitting at "Scanning" on a card that GDMENU Card Manager and Explorer read fine, with no way to see why. Now the SD card page shows a progress bar, the folder being read and a log line per folder with the time it took; a disc that cannot be read in 30 seconds is skipped with a warning naming it instead of holding the whole card; a scan that fails shows its log with **Copy scan report** and **Save scan report**; and the Report a problem page keeps the last scan's log. The scan log is also written to `scan.log` in the app's data folder as it goes, so a scan that never finishes still leaves a trace of the folder it stopped on. Preview 1's TV refresh setting is unchanged.
