@@ -208,6 +208,7 @@ plus a few optional files that SWIRL adds (screenshots, VMU screens, music, coll
 | [Using SWIRL](docs/USING_SWIRL.md) | The menu on the Dreamcast: screens, controls, settings |
 | [SWIRL Card Manager](docs/CARD_MANAGER.md) | Every page of the app on Windows, Mac and Linux |
 | [SD card layout](docs/SD_CARD_LAYOUT.md) | Which files live where, and which are optional |
+| [Questions people ask](docs/FAQ.md) | Short answers for anyone new to SWIRL or GDEMU |
 | [Troubleshooting](docs/TROUBLESHOOTING.md) | Common problems and fixes |
 | [Diagnostics](docs/DIAGNOSTICS.md) | The report SWIRL draws as QR codes: reasons, warning codes, format |
 | [Building from source](docs/BUILDING.md) | Toolchain, building the menu and the app, tests |

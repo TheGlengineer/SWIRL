@@ -83,5 +83,18 @@ func TestCodeBreaker(t *testing.T) {
 	if err := RemoveCodeBreaker(card); err != nil || GetCodeBreakerInfo(card).Present {
 		t.Fatal("not removed", err)
 	}
-	// (the old disc's copy is kept by design when the owner has none set; remove it from the old disc to check)
+	// and the next menu disc no longer carries it, although the old disc did (2.18)
+	if err := installSwirl(card, "", false, logf); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := readDiscFile(filepath.Join(card, "01"), "PELICAN.BIN", 32<<20); err == nil {
+		t.Fatal("PELICAN.BIN still on the menu disc after Remove")
+	}
+	if !strings.Contains(strings.Join(logs, "\n"), "Took CodeBreaker off") {
+		t.Fatal("the removal was not logged")
+	}
+	// adding it again clears the removal
+	if err := SetCodeBreaker(card, filepath.Join(src, "PELICAN.BIN"), logf); err != nil || fileExists(cbNone(card)) {
+		t.Fatal("the removal mark stayed", err)
+	}
 }

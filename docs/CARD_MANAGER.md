@@ -83,7 +83,8 @@ Click a game (or **Edit**) to change:
 - **Box art**: upload a picture and frame it (drag, zoom, fill the square or fit the whole picture with bars in a matching colour), or go back to the disc's own art
 - **VMU screen**: make one from the box art, upload one, or capture it by playing the game in the emulator
 - **Screenshots**: upload two, or **Get online** from libretro thumbnails
-- **Serial, region and VGA tag shown in the menu, release date, players, VMU blocks, online support, genres, accessories and description**
+- **Serial, region and VGA tag shown in the menu, release date, players, VMU blocks, online support, genres, accessories and description**. VMU blocks takes a number, or a range such as `10-38` for a game that keeps several save files; the game page then says "Needs 10 to 38 VMU blocks"
+- **Start with** and **Video**: what this game starts with on the Dreamcast (the boot animation and SEGA screen, and Force VGA or Game default), or **As set in System**. A choice made on the console still wins. For a game with several discs, set them on disc 1
 - **Description in each language**: the picker on the description box switches between English (META.DAT) and German, French, Spanish, Italian and Portuguese. For the other languages the box shows the translation built into Card Manager greyed out; type over it to use your own words, which SWIRL then shows when that language is chosen on the Dreamcast, and clear the box to go back to the built in text. Accented letters count two bytes of the 375.
 - **Apply VGA patch** or **Remove VGA patch**, with the patch author, for a game with no VGA mode. The patch
   changes a few bytes of the game in place on the card; the original bytes are kept under
@@ -107,7 +108,7 @@ under Card Manager's data folder (**About > Copy details** shows the path).
 - **VMU screens from the games**: boots each game for a few seconds in a hidden emulator and keeps the picture it draws on the VMU. About 10 seconds per game.
 - **CodeBreaker**: pick your own CodeBreaker `PELICAN.BIN` once (a `CHEATS` folder or `FCDCHEATS.BIN` next to it is added too). **Update SWIRL** puts it on the menu disc, and SWIRL's launch options then offer **Play with CodeBreaker cheats**. SWIRL can't include CodeBreaker itself.
 - **Bleem**: pick your own Bleemcast `BLEEM.BIN` once, for the PlayStation discs on the card. **Update SWIRL** puts it on the
-  menu disc; **Remove Bleem** takes it off at the next update, also one kept from a GDMENU card.
+  menu disc; **Remove Bleem** takes it off at the next update, also one kept from a GDMENU card. **Remove CodeBreaker** now does the same for CodeBreaker.
 
 Your own edits from a game's Edit window always win over downloaded art.
 

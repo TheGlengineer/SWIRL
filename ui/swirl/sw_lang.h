@@ -27,6 +27,7 @@
   X(S_FOOT_TABS, "L / R  Tabs") \
   X(S_FOOT_BROWSE, "D-Pad  Browse") \
   X(S_FOOT_SURPRISE, "Down  Surprise me") \
+  X(S_FOOT_SKIP, "Up / Down  Skip 5") \
   X(S_FOOT_SETTINGS, "Start  Settings") \
   X(S_FOOT_SORT, "X  Sort") \
   X(S_FOOT_FAVORITE, "Y  Favorite") \
@@ -139,6 +140,9 @@
   X(S_SYS_SFX_VOL, "Sound volume") \
   X(S_SYS_RESUME, "Start on") \
   X(S_SYS_HOME, "Home shows") \
+  X(S_SYS_HOME_SORT, "Home order") \
+  X(S_SYS_HOME_SKIP, "Home up / down") \
+  X(S_SYS_LOGO_PLATE, "Logo background") \
   X(S_SYS_REFRESH, "TV refresh") \
   X(S_SYS_CLOCK, "Clock") \
   X(S_SYS_RUMBLE, "Rumble on launch") \
@@ -205,6 +209,11 @@
   X(S_HOME_RECENT_ALL, "Recent, then all games") \
   X(S_HOME_RECENT, "Recently played") \
   X(S_HOME_FAVORITES, "Favorites") \
+  X(S_HOME_SKIP_OFF, "Library, Surprise me") \
+  X(S_HOME_SKIP_ON, "Skip 5 games") \
+  X(S_LOGO_PLATE_WHITE, "White") \
+  X(S_LOGO_PLATE_NONE, "None") \
+  X(S_HINT_LOGO_BARE, "Needs Update SWIRL in Card Manager 2.18") \
   X(S_HINT_HOME_NO_RECENT, "Nothing played yet: Home shows all games until then") \
   X(S_HINT_HOME_NO_FAVS, "No favorites yet: Home shows all games until then") \
   X(S_CLOCK_24, "24 hour") \
@@ -258,6 +267,7 @@
   X(S_VMU_PREVIEW, "VMU PREVIEW") \
   X(S_NEEDS_BLOCKS, "Needs %d VMU blocks") \
   X(S_NEEDS_ONE_BLOCK, "Needs 1 VMU block") \
+  X(S_NEEDS_BLOCKS_RANGE, "Needs %d to %d VMU blocks") \
   X(S_REGION_USA, "USA") \
   X(S_REGION_JAPAN, "Japan") \
   X(S_REGION_EUROPE, "Europe") \

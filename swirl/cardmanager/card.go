@@ -1105,6 +1105,8 @@ type GameDetail struct {
 	MetaFound bool      `json:"metaFound"`
 	Stamp     int64     `json:"stamp"`
 	Descs     GameDescs `json:"descs"` // descriptions in the menu's other languages (2.17)
+	Start     string    `json:"start"` // the start chosen for this game in the Edit window (2.18)
+	Video     string    `json:"video"`
 }
 
 func findGame(c *Card, folder string) *Game {
@@ -1134,6 +1136,9 @@ func GetGameDetail(root, folder string) (*GameDetail, error) {
 			det.Meta, det.MetaFound = decodeMeta(b), true
 		}
 		m.Close()
+	}
+	if e := edits.Games[folder]; e != nil && e.Product == g.Product {
+		det.Start, det.Video = cleanLaunch(e.Start, e.Video)
 	}
 	det.Descs = gameDescs(root, g, det.Meta.Description)
 	det.HasBox = g.HasArt
@@ -1219,7 +1224,9 @@ type SaveGameRequest struct {
 	VMU      string            `json:"vmu"`      // data URL of an image to convert
 	VMUArt   bool              `json:"vmuArt"`   // make the VMU screen from the box art
 	ClearVMU bool              `json:"clearVmu"`
-	Desc     map[string]string `json:"desc"` // descriptions per language (de, fr, es, it, pt), 2.17
+	Desc     map[string]string `json:"desc"`  // descriptions per language (de, fr, es, it, pt), 2.17
+	Start    string            `json:"start"` // what the game starts with (2.18, launchdat.go); empty: the System setting
+	Video    string            `json:"video"`
 }
 
 func SaveGame(req SaveGameRequest) error {
@@ -1258,7 +1265,9 @@ func SaveGame(req SaveGameRequest) error {
 	edits := loadEdits(req.Root)
 	vga := req.VGA
 	m := req.Meta
-	edits.Games[req.Folder] = &GameEdit{Product: product, Region: strings.ToUpper(strings.TrimSpace(req.Region)), VGA: &vga, Date: strings.TrimSpace(req.Date), Meta: &m, UserName: userName, Desc: cleanDescs(req.Desc)}
+	m.VMUMax = vmuMax(m.VMUBlocks, m.VMUMax)
+	start, video := cleanLaunch(req.Start, req.Video)
+	edits.Games[req.Folder] = &GameEdit{Product: product, Region: strings.ToUpper(strings.TrimSpace(req.Region)), VGA: &vga, Date: strings.TrimSpace(req.Date), Meta: &m, UserName: userName, Desc: cleanDescs(req.Desc), Start: start, Video: video}
 	if err := edits.save(); err != nil {
 		return err
 	}
@@ -1379,6 +1388,9 @@ func addExtras(root string, c *Card, data string, log Logger) error {
 		return err
 	}
 	if err := addBleem(root, data, log); err != nil {
+		return err
+	}
+	if err := addLaunchDat(root, c, data, log); err != nil {
 		return err
 	}
 	// menu music: the owner's own, else the SWIRL theme. Music another tool put on the old menu disc is

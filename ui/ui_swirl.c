@@ -203,6 +203,9 @@ static int have_logo;
 static int logo_x, logo_y;
 static int logo_sheet; /* 1 when the logo comes from HDRLOGO.PVR, which holds the colours */
 static int logo_red;   /* 1 when that sheet has the red band (written by Card Manager 2.18 on) */
+/* the same three bands with no white ground (HDRLOGOA.PVR, ARGB4444, light text; 2.18): System > Logo background */
+static image img_logo_bare;
+static int logo_bare_ok;
 
 /* the band of the logo sheet to show: the setting, or the console's region when it says By region */
 static int logo_band(void) {
@@ -469,12 +472,12 @@ static void build_home(void) {
     if (home_len > 0) { if (home_sel >= home_len) home_sel = home_len - 1; return; }
   } else if (home_kind == SW_HOME_FAVORITES) {
     home_recent_len = 0;
-    home_len = sw_lib_view_favorites(home_list, SW_SORT_NAME);
+    home_len = sw_lib_view_favorites(home_list, sw_prefs_home_sort(sw_lib_prefs()));
     if (home_len > 0) { if (home_sel >= home_len) home_sel = home_len - 1; return; }
   }
   home_kind = SW_HOME_RECENT_ALL;
   home_recent_len = sw_lib_view_recent(home_list, 10);
-  int n = sw_lib_view_all(tmp, SW_SORT_NAME);
+  int n = sw_lib_view_all(tmp, sw_prefs_home_sort(sw_lib_prefs())); /* System > Home order (2.18), by name unless chosen */
   home_len = home_recent_len;
   for (int i = 0; i < n && home_len < MAX_LIST; i++) {
     int dup = 0;
@@ -605,7 +608,12 @@ static void draw_ambient(uint32_t base) {
 
 static void draw_header(void) {
   /* logo plate: the Sega Dreamcast logo is taken from the NTSC-U theme background on the SD card */
-  if (have_logo) {
+  if (have_logo && logo_bare_ok && (sw_lib_prefs()->opts5 & SW_OPT5_LOGO_BARE)) {
+    /* no plate: the logo itself on the header, from the sheet that carries its own transparency */
+    const int band = logo_band();
+    const float v0 = (float)band / img_logo_bare.height, v1 = (float)(band + 20) / img_logo_bare.height;
+    sw_image_uv(&img_logo_bare, 32, 23, 114, 20, 0.f, v0, 114.f / img_logo_bare.width, v1, C_WHITE, C_WHITE, C_WHITE, C_WHITE);
+  } else if (have_logo) {
     sw_rrect(32, 20, 122, 26, 5, 0xFFFFFFFF);
     const int band = logo_band();
     const float u0 = (float)logo_x / img_logo_src.width, v0 = (float)band / img_logo_src.height;
@@ -765,7 +773,7 @@ static void draw_home(float slide) {
 
   char pos[24];
   snprintf(pos, sizeof(pos), T(S_POS_OF), home_sel + 1, home_len);
-  const char *foot[] = {T(S_FOOT_TABS), T(S_FOOT_BROWSE), T(S_FOOT_SURPRISE), T(S_FOOT_SETTINGS)};
+  const char *foot[] = {T(S_FOOT_TABS), T(S_FOOT_BROWSE), (sw_lib_prefs()->opts5 & SW_OPT5_HOME_SKIP) ? T(S_FOOT_SKIP) : T(S_FOOT_SURPRISE), T(S_FOOT_SETTINGS)};
   draw_footer(foot, 4, pos);
 }
 
@@ -912,8 +920,8 @@ static void draw_collections(float slide) {
 
 /* ---------- SYSTEM ---------- */
 enum {
-  SYS_STYLE = 0, SYS_ACCENT, SYS_BACKDROP, SYS_MOTION, SYS_PIC_DIM, SYS_LOGO, SYS_QUALITY, SYS_REFRESH, SYS_MUSIC, SYS_MUSIC_VOL,
-  SYS_SFX, SYS_SFX_VOL, SYS_RESUME, SYS_HOME, SYS_CLOCK, SYS_LANGUAGE, SYS_RUMBLE, SYS_START, SYS_VIDEO, SYS_BEEP, SYS_GAMEID, SYS_ATTRACT,
+  SYS_STYLE = 0, SYS_ACCENT, SYS_BACKDROP, SYS_MOTION, SYS_PIC_DIM, SYS_LOGO, SYS_LOGO_PLATE, SYS_QUALITY, SYS_REFRESH, SYS_MUSIC, SYS_MUSIC_VOL,
+  SYS_SFX, SYS_SFX_VOL, SYS_RESUME, SYS_HOME, SYS_HOME_SORT, SYS_HOME_SKIP, SYS_CLOCK, SYS_LANGUAGE, SYS_RUMBLE, SYS_START, SYS_VIDEO, SYS_BEEP, SYS_GAMEID, SYS_ATTRACT,
   SYS_SAVER_STYLE, SYS_SAVER_TIME, SYS_SAVER_TEST, SYS_VMU, SYS_SAVE, SYS_PADTEST, SYS_BIOS, SYS_DIAG, SYS_COUNT
 };
 #define SYS_ROWS 9
@@ -929,7 +937,7 @@ static void sys_build_rows(void) {
   if (pal_tv < 0) pal_tv = flashrom_get_region() == FLASHROM_REGION_EUROPE && vid_check_cable() != CT_VGA;
   sys_nrows = 0;
   for (int i = 0; i < SYS_COUNT; i++)
-    if ((pic || i != SYS_PIC_DIM) && (pal_tv || i != SYS_REFRESH)) sys_rows[sys_nrows++] = i;
+    if ((pic || i != SYS_PIC_DIM) && (pal_tv || i != SYS_REFRESH) && (logo_sheet || i != SYS_LOGO_PLATE)) sys_rows[sys_nrows++] = i;
   if (sys_sel >= sys_nrows) sys_sel = sys_nrows - 1;
 }
 /* the Backdrop row cycles the built in backdrops, then the pictures on the disc by name */
@@ -994,6 +1002,9 @@ static const char *sys_value(int i, char *buf, int len) {
     case SYS_SFX: return p->sfx ? T(S_ON) : T(S_OFF);
     case SYS_SFX_VOL: snprintf(buf, len, T(S_N_OF_10), p->sfx_vol); return buf;
     case SYS_RESUME: return p->resume ? T(S_RESUME_LAST) : T(S_RESUME_HOME);
+    case SYS_HOME_SORT: return T(sort_names[sw_prefs_home_sort(p)]);
+    case SYS_HOME_SKIP: return (p->opts5 & SW_OPT5_HOME_SKIP) ? T(S_HOME_SKIP_ON) : T(S_HOME_SKIP_OFF);
+    case SYS_LOGO_PLATE: return ((p->opts5 & SW_OPT5_LOGO_BARE) && logo_bare_ok) ? T(S_LOGO_PLATE_NONE) : T(S_LOGO_PLATE_WHITE);
     case SYS_HOME: {
       static const int names[SW_HOME_COUNT] = {S_HOME_RECENT_ALL, S_HOME_RECENT, S_HOME_FAVORITES};
       return T(names[sw_prefs_home(p)]);
@@ -1028,8 +1039,8 @@ static const char *sys_value(int i, char *buf, int len) {
 }
 
 static const int sys_names[SYS_COUNT] = {S_SYS_STYLE, S_SYS_ACCENT, S_SYS_BACKDROP, S_SYS_MOTION, S_SYS_PIC_DIM,
-                                           S_SYS_LOGO, S_SYS_QUALITY, S_SYS_REFRESH, S_SYS_MUSIC, S_SYS_MUSIC_VOL,
-                                           S_SYS_SFX, S_SYS_SFX_VOL, S_SYS_RESUME, S_SYS_HOME, S_SYS_CLOCK, S_SYS_LANGUAGE,
+                                           S_SYS_LOGO, S_SYS_LOGO_PLATE, S_SYS_QUALITY, S_SYS_REFRESH, S_SYS_MUSIC, S_SYS_MUSIC_VOL,
+                                           S_SYS_SFX, S_SYS_SFX_VOL, S_SYS_RESUME, S_SYS_HOME, S_SYS_HOME_SORT, S_SYS_HOME_SKIP, S_SYS_CLOCK, S_SYS_LANGUAGE,
                                            S_SYS_RUMBLE, S_SYS_START, S_SYS_VIDEO, S_SYS_BEEP, S_SYS_GAMEID, S_SYS_ATTRACT, S_SYS_SAVER_STYLE,
                                            S_SYS_SAVER_TIME, S_SYS_SAVER_TEST, S_SYS_VMU,
                                            S_SYS_SAVE, S_SYS_PADTEST, S_SYS_BIOS, S_SYS_DIAG};
@@ -1160,7 +1171,11 @@ static void draw_detail(float slide) {
   sw_image_uv(sw_vmu_preview(), 35 + ox, 279, 144, 96, 0.f, 0.f, 48.f / 64.f, 1.f, 0xFF1D2A1B, 0xFF1D2A1B, 0xFF1D2A1B, 0xFF1D2A1B);
   if (g->meta && g->meta->vmu_blocks) {
     char b[32];
-    snprintf(b, sizeof(b), g->meta->vmu_blocks == 1 ? T(S_NEEDS_ONE_BLOCK) : T(S_NEEDS_BLOCKS), g->meta->vmu_blocks);
+    /* padding0 holds the most blocks the game can take when it keeps several save files (2.18, Card Manager) */
+    if (g->meta->padding0 > g->meta->vmu_blocks)
+      snprintf(b, sizeof(b), T(S_NEEDS_BLOCKS_RANGE), g->meta->vmu_blocks, g->meta->padding0);
+    else
+      snprintf(b, sizeof(b), g->meta->vmu_blocks == 1 ? T(S_NEEDS_ONE_BLOCK) : T(S_NEEDS_BLOCKS), g->meta->vmu_blocks);
     sw_text(SWF_SMALL, 32 + ox, 386, 12, C_DIM, b);
   }
 
@@ -1462,7 +1477,8 @@ static void input_options(unsigned int btn, int pressed) {
     case OPT_BOOT: l.boot = (l.boot + d + 4) % 4; break;
     case OPT_RESET:
       if (btn != A) return;
-      l = sw_lib_launch_default();
+      l = sw_lib_launch_base(g); /* the System settings, with what Card Manager set for this game on top */
+      l.region = SW_REGION_AUTO;
       show_toast(T(S_OPT_RESET_DONE));
       break;
   }
@@ -1471,8 +1487,8 @@ static void input_options(unsigned int btn, int pressed) {
 }
 
 static int launch_is_custom(const sw_game *g) {
-  const sw_launch l = sw_lib_launch_get(g), d = sw_lib_launch_default();
-  return l.region != SW_REGION_AUTO || l.vga != d.vga || l.boot != d.boot;
+  const sw_launch l = sw_lib_launch_get(g), d = sw_lib_launch_base(g);
+  return l.region != SW_REGION_AUTO || l.vga != d.vga || l.boot != d.boot || sw_lib_launch_from_pc(g);
 }
 
 /* ---------- VMU save manager ---------- */
@@ -1974,6 +1990,16 @@ static void keyboard_jump(void) {
   }
 }
 
+#define HOME_SKIP 5
+/* going round the end of Home's row: the row jumps there instead of sweeping through every cover between */
+static void home_wrap(int to) {
+  home_sel = to;
+  float target = home_sel - 1;
+  if (target > home_len - 6) target = home_len - 6 > 0 ? home_len - 6 : 0;
+  if (target < 0) target = 0;
+  home_scroll = target;
+}
+
 static void input_tabs(unsigned int btn, int pressed) {
   if (btn == TRIG_L && pressed) { change_tab(-1); return; }
   if (btn == TRIG_R && pressed) { change_tab(1); return; }
@@ -1982,10 +2008,29 @@ static void input_tabs(unsigned int btn, int pressed) {
   switch (tab) {
     case TAB_HOME:
       if (home_len <= 0) break;
-      if (btn == LEFT && dir_pressed(btn) && home_sel > 0) home_sel--;
-      if (btn == RIGHT && dir_pressed(btn) && home_sel < home_len - 1) home_sel++;
-      if (btn == UP && pressed) { tab = TAB_LIBRARY; change_tab(0); lib_sel = 0; }
-      if (btn == DOWN && pressed && !surprise_frames) surprise_me();
+      /* the row loops (2.18): a fresh press at either end goes round, a held direction stops there */
+      if (btn == LEFT && dir_pressed(btn)) {
+        if (home_sel > 0) home_sel--;
+        else if (pressed && home_len > 1) home_wrap(home_len - 1);
+      }
+      if (btn == RIGHT && dir_pressed(btn)) {
+        if (home_sel < home_len - 1) home_sel++;
+        else if (pressed && home_len > 1) home_wrap(0);
+      }
+      if (sw_lib_prefs()->opts5 & SW_OPT5_HOME_SKIP) {
+        /* System > Home up and down: Skip 5 games */
+        if (btn == UP && dir_pressed(btn)) {
+          if (home_sel > 0) home_sel = home_sel >= HOME_SKIP ? home_sel - HOME_SKIP : 0;
+          else if (pressed && home_len > 1) home_wrap(home_len - 1);
+        }
+        if (btn == DOWN && dir_pressed(btn)) {
+          if (home_sel < home_len - 1) home_sel = home_sel + HOME_SKIP < home_len ? home_sel + HOME_SKIP : home_len - 1;
+          else if (pressed && home_len > 1) home_wrap(0);
+        }
+      } else {
+        if (btn == UP && pressed) { tab = TAB_LIBRARY; change_tab(0); lib_sel = 0; }
+        if (btn == DOWN && pressed && !surprise_frames) surprise_me();
+      }
       if (btn == A && pressed) play_game(home_list[home_sel], MODE_TABS);
       if (btn == X && pressed) open_detail(home_list[home_sel], MODE_TABS);
       if (btn == Y && pressed) toggle_fav(G(home_list[home_sel]));
@@ -2123,6 +2168,16 @@ static void input_tabs(unsigned int btn, int pressed) {
           case SYS_SFX: p->sfx = !p->sfx; break;
           case SYS_SFX_VOL: p->sfx_vol = (uint8_t)((p->sfx_vol + d + 11) % 11); break;
           case SYS_RESUME: p->resume = !p->resume; break;
+          case SYS_HOME_SORT:
+            sw_prefs_set_home_sort(p, (sw_prefs_home_sort(p) + d + SW_SORT_COUNT) % SW_SORT_COUNT);
+            home_sel = 0;
+            build_home();
+            break;
+          case SYS_HOME_SKIP: p->opts5 ^= SW_OPT5_HOME_SKIP; break;
+          case SYS_LOGO_PLATE:
+            if (!logo_bare_ok) { show_toast(T(S_HINT_LOGO_BARE)); changed_pref = 0; break; }
+            p->opts5 ^= SW_OPT5_LOGO_BARE;
+            break;
           case SYS_HOME:
             sw_prefs_set_home(p, (sw_prefs_home(p) + d + SW_HOME_COUNT) % SW_HOME_COUNT);
             home_sel = 0;
@@ -2291,6 +2346,15 @@ FUNCTION(UI_NAME, init) {
       sw_trace("header logo: HDRLOGO.PVR, %s by region, %s (System > Header logo can change it)", logo_y ? "blue (Europe)" : "orange", logo_red ? "with red" : "no red band");
     }
   }
+  logo_bare_ok = 0;
+  if (logo_sheet && logo_red && (lf = fs_open("/cd/HDRLOGOA.PVR", O_RDONLY)) != FILEHND_INVALID) {
+    fs_close(lf);
+    t = texman_create();
+    draw_load_texture_buffer("HDRLOGOA.PVR", &img_logo_bare, texman_get_tex_data(t));
+    logo_bare_ok = img_logo_bare.texture && img_logo_bare.width >= 128 && img_logo_bare.height >= 128;
+    if (logo_bare_ok) texman_reserve_memory(img_logo_bare.width, img_logo_bare.height, 2);
+    sw_trace("header logo: HDRLOGOA.PVR %s", logo_bare_ok ? "loaded (System > Logo background)" : "not usable");
+  }
   if (!have_logo && (lf = fs_open("/cd/THEME/NTSC_U/BG_U_L.PVR", O_RDONLY)) != FILEHND_INVALID) {
     fs_close(lf);
     t = texman_create();
@@ -2325,6 +2389,7 @@ FUNCTION(UI_NAME, init) {
   sw_bd_init();                 /* the owner's backdrop pictures, if any */
   sw_trace("SWIRL: library and SWIRL.DAT");
   sw_lib_init();
+  sw_lib_load_launch_dat();
   sw_lib_set_idle(idle_frame);
   if (settings_boot_reset_take() || settings_take_dirty())
     sw_lib_settings_dirty(); /* Y at start up, or SWIRL's first run with this card: the SWIRL style is saved */

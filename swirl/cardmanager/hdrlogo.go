@@ -28,7 +28,78 @@ const (
 	hdrLogoBand   = 32 // rows per band in the sheet: 0 orange, 32 blue, 64 red
 	// hdrLogoMark is the RGB565 value of the sheet's last texel on a sheet with the red band (white before)
 	hdrLogoMark = 0xFFFD
+	// hdrLogoBareOnDisc is the same three bands with no white ground (2.18): ARGB4444, the swirl with its own
+	// transparency and the lettering in the menu's light text colour, for System > Logo background: None
+	hdrLogoBareOnDisc = "HDRLOGOA.PVR"
 )
+
+// hdrLogoBareText is the colour of the lettering on the sheet without a ground (the menu's C_TEXT).
+var hdrLogoBareText = color.NRGBA{0xEE, 0xF1, 0xF7, 0xFF}
+
+// hdrLogoBarePixel takes the white ground out of one logo pixel. c is the pixel as it sits on white (a band's
+// colour for the swirl, grey for the lettering); the result has the ground as transparency. The swirl keeps
+// its colour: the pixel is read as that colour laid over white, and the white is removed. The lettering, dark
+// on white, becomes the light text colour with the darkness as its opacity.
+func hdrLogoBarePixel(orig, c color.NRGBA) color.NRGBA {
+	_, s, v := rgbToHSV(orig)
+	if s > 0.18 && v > 0.15 { // the swirl
+		m := c.R
+		if c.G < m {
+			m = c.G
+		}
+		if c.B < m {
+			m = c.B
+		}
+		a := 255 - int(m)
+		if a <= 0 {
+			return color.NRGBA{hdrLogoBareText.R, hdrLogoBareText.G, hdrLogoBareText.B, 0}
+		}
+		un := func(ch uint8) uint8 { // ch = a*fg + (1-a)*255
+			f := (int(ch)*255 - (255-a)*255) / a
+			if f < 0 {
+				f = 0
+			}
+			if f > 255 {
+				f = 255
+			}
+			return uint8(f)
+		}
+		return color.NRGBA{un(c.R), un(c.G), un(c.B), uint8(a)}
+	}
+	lum := (int(orig.R)*30 + int(orig.G)*59 + int(orig.B)*11) / 100
+	a := (255 - lum) * 255 / 200 // the lettering's darkest grey is about 55: full opacity from there
+	if a > 255 {
+		a = 255
+	}
+	if a < 0 {
+		a = 0
+	}
+	return color.NRGBA{hdrLogoBareText.R, hdrLogoBareText.G, hdrLogoBareText.B, uint8(a)}
+}
+
+// buildHeaderLogoBareSheet makes HDRLOGOA.PVR: the three bands of buildHeaderLogoSheet without the ground.
+func buildHeaderLogoBareSheet(bgUL []byte) ([]byte, error) {
+	src, err := decodePVR(bgUL)
+	if err != nil {
+		return nil, err
+	}
+	if b := src.Bounds(); b.Dx() < hdrLogoSrcX+hdrLogoW || b.Dy() < hdrLogoSrcY+hdrLogoH {
+		return nil, errors.New("the theme picture is smaller than expected")
+	}
+	sheet := image.NewNRGBA(image.Rect(0, 0, hdrLogoSize, hdrLogoSize))
+	for i := 0; i < len(sheet.Pix); i += 4 { // clear, in the lettering's colour so filtered edges do not darken
+		sheet.Pix[i], sheet.Pix[i+1], sheet.Pix[i+2], sheet.Pix[i+3] = hdrLogoBareText.R, hdrLogoBareText.G, hdrLogoBareText.B, 0
+	}
+	for y := 0; y < hdrLogoH; y++ {
+		for x := 0; x < hdrLogoW; x++ {
+			c := src.NRGBAAt(hdrLogoSrcX+x, hdrLogoSrcY+y)
+			sheet.SetNRGBA(x, y, hdrLogoBarePixel(c, c))
+			sheet.SetNRGBA(x, hdrLogoBand+y, hdrLogoBarePixel(c, hdrLogoBlue(c)))
+			sheet.SetNRGBA(x, 2*hdrLogoBand+y, hdrLogoBarePixel(c, hdrLogoRed(c)))
+		}
+	}
+	return encodePVR4444(sheet, hdrLogoSize), nil
+}
 
 // hdrLogoBlue turns the orange swirl blue: the same hue for every swirl pixel, saturation and brightness kept
 // (a touch deeper), so the swirl's own shading survives. Text and plate are grey and white and are left alone.
@@ -141,5 +212,12 @@ func addHeaderLogoSheet(data string, log Logger) {
 	}
 	if err := placeOnDisc(data, hdrLogoOnDisc, sheet); err != nil {
 		log("The header logo sheet could not be added: %v", err)
+		return
+	}
+	// the sheet without a ground is an extra: the menu shows the plate when it is not there
+	if bare, err := buildHeaderLogoBareSheet(bg); err == nil {
+		if err := placeOnDisc(data, hdrLogoBareOnDisc, bare); err != nil {
+			log("The header logo without its background could not be added: %v", err)
+		}
 	}
 }

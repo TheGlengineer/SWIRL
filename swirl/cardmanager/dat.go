@@ -141,8 +141,11 @@ func (d *datFile) Write(path string) error {
 const metaSize = 384
 
 type Meta struct {
-	Players     int    `json:"players"`
-	VMUBlocks   int    `json:"vmuBlocks"`
+	Players   int `json:"players"`
+	VMUBlocks int `json:"vmuBlocks"`
+	// VMUMax is the most blocks the game can take when it keeps several save files (Sonic Adventure: 10 to
+	// 38). It lives in the record's spare byte, which openMenu ignores (2.18); 0 when there is no range.
+	VMUMax      int    `json:"vmuMax,omitempty"`
 	Network     int    `json:"network"` // 0 none, 1 modem, 2 BBA, 3 both
 	Genre       uint16 `json:"genre"`
 	Accessories uint16 `json:"accessories"`
@@ -156,6 +159,7 @@ func decodeMeta(b []byte) Meta {
 	return Meta{
 		Players:     int(b[0]),
 		VMUBlocks:   int(b[1]),
+		VMUMax:      vmuMax(int(b[1]), int(b[2])),
 		Network:     int(b[3]),
 		Genre:       binary.LittleEndian.Uint16(b[4:]),
 		Accessories: binary.LittleEndian.Uint16(b[6:]),
@@ -163,10 +167,19 @@ func decodeMeta(b []byte) Meta {
 	}
 }
 
+// vmuMax keeps a range's top only when it is one: more than the blocks the game always needs.
+func vmuMax(blocks, max int) int {
+	if blocks > 0 && max > blocks {
+		return max
+	}
+	return 0
+}
+
 func encodeMeta(m Meta) []byte {
 	b := make([]byte, metaSize)
 	b[0] = byte(clamp(m.Players, 0, 255))
 	b[1] = byte(clamp(m.VMUBlocks, 0, 255))
+	b[2] = byte(vmuMax(clamp(m.VMUBlocks, 0, 255), clamp(m.VMUMax, 0, 255)))
 	b[3] = byte(clamp(m.Network, 0, 3))
 	binary.LittleEndian.PutUint16(b[4:], m.Genre)
 	binary.LittleEndian.PutUint16(b[6:], m.Accessories)

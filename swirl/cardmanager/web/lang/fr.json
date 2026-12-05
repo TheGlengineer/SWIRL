@@ -941,5 +941,20 @@
  "Bleem added. Click Update SWIRL to put it on the card.": "Bleem ajouté. Cliquez sur Update SWIRL pour le mettre sur la carte.",
  "Remove Bleem from this card's settings? It is taken off the menu disc at the next Update SWIRL.": "Retirer Bleem des réglages de cette carte ? Il sera enlevé du disque du menu au prochain Update SWIRL.",
  "This card has 1 PlayStation disc.": "Cette carte a 1 disque PlayStation.",
- "This card has {n} PlayStation discs.": "Cette carte a {n} disques PlayStation."
+ "This card has {n} PlayStation discs.": "Cette carte a {n} disques PlayStation.",
+ "The blocks a save needs. For a game with several save files, a range: 10-38.": "Les blocs nécessaires à une sauvegarde. Pour un jeu avec plusieurs sauvegardes, une plage : 10-38.",
+ "10 or 10-38": "10 ou 10-38",
+ "Start with": "Lancer avec",
+ "What this game starts with on the Dreamcast, unless you change it there.": "Ce avec quoi ce jeu démarre sur la Dreamcast, sauf si vous le changez sur la console.",
+ "As set in System": "Comme réglé dans Système",
+ "Animation and SEGA screen": "Animation et SEGA",
+ "Boot animation": "Animation de démarrage",
+ "SEGA screen": "Écran SEGA",
+ "Straight to the game": "Directement le jeu",
+ "Video": "Vidéo",
+ "Force VGA lets every game use a VGA cable. Game default leaves it to the game.": "Forcer le VGA laisse chaque jeu utiliser un câble VGA. Réglage du jeu laisse le jeu décider.",
+ "Force VGA": "Forcer le VGA",
+ "Game default": "Réglage du jeu",
+ "Start with and Video are what this game starts with on the Dreamcast. A choice made on the console (press <b>X</b> on the game for <b>Options</b>) still wins. For a game with several discs, set them on disc 1.": "Lancer avec et Vidéo règlent ce avec quoi ce jeu démarre sur la Dreamcast. Un choix fait sur la console (<b>X</b> sur le jeu pour <b>Options</b>) reste prioritaire. Pour un jeu en plusieurs disques, réglez les sur le disque 1.",
+ "Type a number of blocks up to 200, or a range like 10-38.": "Saisissez un nombre de blocs jusqu'à 200, ou une plage comme 10-38."
 }

@@ -14,7 +14,8 @@ are ready, and the VMU shows the SWIRL logo.
 | Y | Add or remove a favorite |
 | B | Back |
 | Start | Jump to System |
-| Down on Home | Surprise me: spins to a random game |
+| Down on Home | Surprise me: spins to a random game. With System > Home up / down set to Skip 5 games, Up and Down move five games along the row instead |
+| Left at the first game, Right at the last (Home) | Goes round to the other end of the row |
 | Keyboard (Library) | Type a name to jump to it |
 | A + B + X + Y + Start while playing | Reset back to SWIRL (from games that route the reset through the BIOS, see [Getting back to SWIRL](#getting-back-to-swirl-from-a-game)) |
 
@@ -99,7 +100,7 @@ counted as a warning under **System > Diagnostics**.
 
 **Play with CodeBreaker cheats** starts the game through CodeBreaker. SWIRL can't include CodeBreaker, so
 add your own `PELICAN.BIN` once in SWIRL Card Manager (**Art and info > CodeBreaker**) and run **Update
-SWIRL**; until then the option is greyed out. PlayStation discs are started through Bleem when `BLEEM.BIN` is on the menu disc: SWIRL can't include Bleem either, so add your own once in Card Manager (**Art and info > Bleem**) and run **Update SWIRL**.
+SWIRL**; until then the option is greyed out. The Start with and Video a game begins with can also be set from the PC, in the game's Edit window in Card Manager; the options here then say **Options (custom)** and whatever you change on the console wins. PlayStation discs are started through Bleem when `BLEEM.BIN` is on the menu disc: SWIRL can't include Bleem either, so add your own once in Card Manager (**Art and info > Bleem**) and run **Update SWIRL**.
 
 ## System
 
@@ -120,12 +121,15 @@ It saves straight away.
 | Backdrop motion | On, Off. Off holds every backdrop still (Seasonal's snow and leaves too) |
 | Picture dim | Only while one of your pictures is the backdrop: how much it is darkened, 0 to 10 |
 | Header logo | By region (blue on a European Dreamcast, orange elsewhere), Orange, Blue (Europe), Red (the swirl of the American console). Needs a card updated by Card Manager 2.15 or newer, and 2.18 or newer for Red; older cards have the orange logo only |
+| Logo background | White (the logo on its white plate) or None (the logo straight on the header, with light lettering). Needs a card updated by Card Manager 2.18 or newer |
 | Picture quality | High, Standard |
 | TV refresh | 60 Hz, 50 Hz. Only on a European Dreamcast with a TV cable (composite, S-Video or RGB SCART): the menu runs at 60 Hz (PAL60) unless you pick 50 Hz, which some TVs show with better colour (100 Hz CRTs among them). Applies the next time SWIRL starts; at 50 Hz the menu has thin black bands at the top and bottom. Hold **B** while the Dreamcast starts to go back to 60 Hz. Games are not affected: each runs at the refresh it chooses |
 | Menu music, Music volume | On or off, 0 to 10 |
 | Navigation sounds, Sound volume | On or off, 0 to 10 |
 | Start on | Home, Last played game |
 | Home shows | Recent, then all games (the ten you played last, then the whole library); Recently played (only those ten); Favorites. Until you have played a game or marked a favorite, Home shows all games |
+| Home order | The order of Home's games: Name, Recently played, Most played, Release year or Card order, the same choices as the Library's sort |
+| Home up / down | Library, Surprise me (Up opens the Library, Down spins to a random game) or Skip 5 games (Up and Down move five games along the row) |
 | Clock | 12 hour, 24 hour (uses the Dreamcast's own clock) |
 | Language | Console setting, English, Deutsch, Français, Español, Italiano, Português. See [Languages](#languages) |
 | Rumble on launch | On, Off |

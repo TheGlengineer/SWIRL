@@ -34,6 +34,10 @@ type GameEdit struct {
 	UserName bool `json:"userName,omitempty"`
 	// Desc holds the owner's description per language (de, fr, es, it, pt), 2.17; see metadb.go
 	Desc map[string]string `json:"desc,omitempty"`
+	// Start and Video are what the game starts with unless changed on the console (2.18, launchdat.go):
+	// Start "both", "animation", "license" or "none"; Video "vga" or "game"; empty for the System setting
+	Start string `json:"start,omitempty"`
+	Video string `json:"video,omitempty"`
 }
 
 type editStore struct {

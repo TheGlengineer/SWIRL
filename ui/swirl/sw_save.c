@@ -153,3 +153,16 @@ int sw_save_build(uint8_t *out, const sw_prefs *p, const sw_stat *st, int n, uin
   memcpy(out + len, &more5, sizeof(more5));
   return len + (int)sizeof(more5);
 }
+
+/* LAUNCH.DAT (2.18), see sw_lib.h: plain here so tests/host/save_check.c can read one */
+int sw_launch_dat_parse(const uint8_t *data, int len, uint8_t *out, int cap) {
+  if (len < 8 || memcmp(data, "SWLN", 4) != 0) return 0;
+  const int version = data[4] | (data[5] << 8);
+  int count = data[6] | (data[7] << 8);
+  if (version != 1) return 0;
+  if (count > len - 8) count = len - 8; /* a short file: what is there */
+  if (count > cap) count = cap;
+  if (count < 0) count = 0;
+  memcpy(out, data + 8, (size_t)count);
+  return count;
+}

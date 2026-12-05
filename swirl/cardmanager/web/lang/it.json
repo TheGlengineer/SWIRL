@@ -941,5 +941,20 @@
  "Bleem added. Click Update SWIRL to put it on the card.": "Bleem aggiunto. Fai clic su Update SWIRL per metterlo sulla scheda.",
  "Remove Bleem from this card's settings? It is taken off the menu disc at the next Update SWIRL.": "Rimuovere Bleem dalle impostazioni di questa scheda? Verrà tolto dal disco del menu al prossimo Update SWIRL.",
  "This card has 1 PlayStation disc.": "Questa scheda ha 1 disco PlayStation.",
- "This card has {n} PlayStation discs.": "Questa scheda ha {n} dischi PlayStation."
+ "This card has {n} PlayStation discs.": "Questa scheda ha {n} dischi PlayStation.",
+ "The blocks a save needs. For a game with several save files, a range: 10-38.": "I blocchi necessari a un salvataggio. Per un gioco con più salvataggi, un intervallo: 10-38.",
+ "10 or 10-38": "10 oppure 10-38",
+ "Start with": "Avvia con",
+ "What this game starts with on the Dreamcast, unless you change it there.": "Con cosa parte questo gioco sul Dreamcast, a meno che tu non lo cambi lì.",
+ "As set in System": "Come in Sistema",
+ "Animation and SEGA screen": "Animazione e SEGA",
+ "Boot animation": "Animazione di avvio",
+ "SEGA screen": "Schermata SEGA",
+ "Straight to the game": "Direttamente al gioco",
+ "Video": "Video",
+ "Force VGA lets every game use a VGA cable. Game default leaves it to the game.": "Forza VGA permette a ogni gioco di usare un cavo VGA. Impostazione del gioco lascia decidere al gioco.",
+ "Force VGA": "Forza VGA",
+ "Game default": "Impostazione del gioco",
+ "Start with and Video are what this game starts with on the Dreamcast. A choice made on the console (press <b>X</b> on the game for <b>Options</b>) still wins. For a game with several discs, set them on disc 1.": "Avvia con e Video sono ciò con cui questo gioco parte sul Dreamcast. Una scelta fatta sulla console (<b>X</b> sul gioco per <b>Opzioni</b>) ha comunque la precedenza. Per un gioco su più dischi, impostali sul disco 1.",
+ "Type a number of blocks up to 200, or a range like 10-38.": "Scrivi un numero di blocchi fino a 200, oppure un intervallo come 10-38."
 }

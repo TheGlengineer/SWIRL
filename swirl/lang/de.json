@@ -319,5 +319,15 @@
   "S_HOME_RECENT": "Zuletzt gespielt",
   "S_HOME_FAVORITES": "Favoriten",
   "S_HINT_HOME_NO_RECENT": "Noch nichts gespielt: Start zeigt bis dahin alle Spiele",
-  "S_HINT_HOME_NO_FAVS": "Noch keine Favoriten: Start zeigt bis dahin alle Spiele"
+  "S_HINT_HOME_NO_FAVS": "Noch keine Favoriten: Start zeigt bis dahin alle Spiele",
+  "S_FOOT_SKIP": "Oben / Unten  5 weiter",
+  "S_SYS_HOME_SORT": "Start-Reihenfolge",
+  "S_SYS_HOME_SKIP": "Start oben / unten",
+  "S_SYS_LOGO_PLATE": "Logo-Hintergrund",
+  "S_HOME_SKIP_OFF": "Bibliothek, Überrasch mich",
+  "S_HOME_SKIP_ON": "5 Spiele weiter",
+  "S_LOGO_PLATE_WHITE": "Weiß",
+  "S_LOGO_PLATE_NONE": "Keiner",
+  "S_HINT_LOGO_BARE": "Braucht Update SWIRL im Card Manager 2.18",
+  "S_NEEDS_BLOCKS_RANGE": "Braucht %d bis %d VMU-Blöcke"
 }

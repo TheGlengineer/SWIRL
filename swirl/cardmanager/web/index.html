@@ -1075,11 +1075,14 @@ html.i18n-pending body{visibility:hidden}
       <label>Region shown in the menu<select id="fRegion" title="Only changes what SWIRL shows. Every game boots region free."><option value="JUE">All regions (JUE)</option><option value="U">USA (U)</option><option value="J">Japan (J)</option><option value="E">Europe (E)</option><option value="JU">JU</option><option value="UE">UE</option><option value="JE">JE</option></select></label>
       <label>Release date<input type="text" id="fDate" placeholder="YYYYMMDD" maxlength="8"></label>
       <label>Players<select id="fPlayers"><option value="0">Unknown</option><option value="1">1</option><option value="2">1 to 2</option><option value="3">1 to 3</option><option value="4">1 to 4</option></select></label>
-      <label>VMU blocks<input type="number" id="fVmu" min="0" max="200"></label>
+      <label>VMU blocks<input type="text" id="fVmu" inputmode="numeric" maxlength="9" placeholder="10 or 10-38" title="The blocks a save needs. For a game with several save files, a range: 10-38."><span class="hint tight" id="fVmuMsg" hidden></span></label>
       <label>Online<select id="fNet"><option value="0">None</option><option value="1">Modem</option><option value="2">Broadband adapter</option><option value="3">Modem or broadband</option></select></label>
       <label class="wide inline"><input type="checkbox" id="fVga"> Show the VGA tag in the menu</label>
       <div class="wide fnote vgapatch" id="fVgaPatch" hidden><svg><use href="#i-info"/></svg><span id="fVgaPatchText"></span><button type="button" class="btn small" id="fVgaApply">Apply VGA patch</button><button type="button" class="btn small" id="fVgaRemove">Remove VGA patch</button></div>
       <p class="wide fnote"><svg><use href="#i-info"/></svg><span>Region and VGA here only change what SWIRL shows. Every game boots region free and in VGA unless you change it on the Dreamcast (press <b>X</b> on a game for <b>Options</b>). A game with no VGA mode of its own needs a patch to show a picture over a VGA cable; when one is known, it is offered above.</span></p>
+      <label>Start with<select id="fStart" title="What this game starts with on the Dreamcast, unless you change it there."><option value="">As set in System</option><option value="both">Animation and SEGA screen</option><option value="animation">Boot animation</option><option value="license">SEGA screen</option><option value="none">Straight to the game</option></select></label>
+      <label>Video<select id="fVideo" title="Force VGA lets every game use a VGA cable. Game default leaves it to the game."><option value="">As set in System</option><option value="vga">Force VGA</option><option value="game">Game default</option></select></label>
+      <p class="wide fnote"><svg><use href="#i-info"/></svg><span>Start with and Video are what this game starts with on the Dreamcast. A choice made on the console (press <b>X</b> on the game for <b>Options</b>) still wins. For a game with several discs, set them on disc 1.</span></p>
       <label class="wide">Genres<div class="checks" id="fGenres"></div></label>
       <label class="wide">Accessories<div class="checks" id="fAcc"></div></label>
       <label class="wide" for="fDesc"><span class="lblrow">Description <select id="fDescLang" class="inline-sel"><option value="en">English</option><option value="de">Deutsch</option><option value="fr">Fran&ccedil;ais</option><option value="es">Espa&ntilde;ol</option><option value="it">Italiano</option><option value="pt">Portugu&ecirc;s</option></select> <span class="count" id="fDescCount"></span></span><textarea id="fDesc" maxlength="375"></textarea><span class="fnote" id="fDescSrc" hidden><svg><use href="#i-info"/></svg><span id="fDescSrcText"></span></span></label>
@@ -2509,7 +2512,8 @@ async function openEditor(folder) {
     if (g.vgaState === "skipped") $("fVgaPatchText").innerHTML += " " + t("You removed it; it is not applied again unless you choose to.");
     $("fVgaApply").hidden = g.vgaState === "patched"; $("fVgaRemove").hidden = g.vgaState !== "patched";
   }
-  $("fPlayers").value = String(Math.min(4, m.players || 0)); $("fVmu").value = m.vmuBlocks || 0; $("fNet").value = String(m.network || 0);
+  $("fPlayers").value = String(Math.min(4, m.players || 0)); $("fVmu").value = vmuText(m); $("fVmuMsg").hidden = true; $("fNet").value = String(m.network || 0);
+  $("fStart").value = d.start || ""; $("fVideo").value = d.video || "";
   checks($("fGenres"), GENRES, m.genre || 0, "g"); checks($("fAcc"), ACCS, m.accessories || 0, "a");
   ed.descs = { en: m.description || "" }; ed.descPack = (d.descs && d.descs.pack) || {}; ed.descLang = "en";
   for (const l of DESC_LANGS) ed.descs[l] = (d.descs && d.descs.own && d.descs.own[l]) || "";
@@ -2609,10 +2613,28 @@ $("edVmuFile").onchange = async () => { const u = await readFile($("edVmuFile"))
 $("edVmuPlay").onclick = () => { $("editor").close(); manualCapture(ed.folder); };
 $("edVmuClear").onclick = () => { ed.clearVmu = true; ed.vmu = null; ed.vmuArt = false; $("edVmu").textContent = t("Game title shows here"); };
 $("edCancel").onclick = () => { $("editor").close(); scan(); };
+// VMU blocks: "10", or "10-38" for a game with several save files (2.18). parseVmu gives null for anything else.
+function vmuText(m) { return m.vmuMax > (m.vmuBlocks || 0) ? `${m.vmuBlocks}-${m.vmuMax}` : String(m.vmuBlocks || 0); }
+function parseVmu(text) {
+  const s = String(text).trim();
+  if (s === "") return { blocks: 0, max: 0 };
+  const m = /^(\d{1,3})(?:\s*(?:-|to)\s*(\d{1,3}))?$/i.exec(s);
+  if (!m) return null;
+  const blocks = +m[1], max = m[2] === undefined ? 0 : +m[2];
+  if (blocks > 200 || max > 200 || (m[2] !== undefined && max <= blocks)) return null;
+  return { blocks, max };
+}
 $("edSave").onclick = async () => {
+  const vmu = parseVmu($("fVmu").value);
+  if (!vmu) {
+    $("fVmuMsg").hidden = false; $("fVmuMsg").textContent = t("Type a number of blocks up to 200, or a range like 10-38.");
+    $("fVmu").focus(); return;
+  }
+  $("fVmuMsg").hidden = true;
   const body = { root: card.root, folder: ed.folder, name: $("fName").value, serial: $("fSerial").value, region: $("fRegion").value,
     vga: $("fVga").checked, date: $("fDate").value,
-    meta: { players: +$("fPlayers").value, vmuBlocks: +$("fVmu").value, network: +$("fNet").value, genre: readBits(GENRES, "g"), accessories: readBits(ACCS, "a"), description: ed.descs.en || "" },
+    start: $("fStart").value, video: $("fVideo").value,
+    meta: { players: +$("fPlayers").value, vmuBlocks: vmu.blocks, vmuMax: vmu.max, network: +$("fNet").value, genre: readBits(GENRES, "g"), accessories: readBits(ACCS, "a"), description: ed.descs.en || "" },
     desc: Object.fromEntries(DESC_LANGS.map(l => [l, ed.descs[l] || ""])),
     box: ed.box || "", boxDisc: ed.boxDisc, clearBox: ed.clearBox, vmu: ed.vmu || "", vmuArt: ed.vmuArt, clearVmu: ed.clearVmu };
   $("edSave").disabled = true; $("edMsg").textContent = t("Saving...");

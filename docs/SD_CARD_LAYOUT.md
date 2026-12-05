@@ -46,6 +46,8 @@ Folder `01` is a small GD-ROM image that GDEMU boots first. Inside it:
 | `LOGO.VMU` | Your own VMU logo | Optional, added by SWIRL |
 | `THEME/` | openMenu themes. SWIRL takes the Sega Dreamcast logo for its header from `THEME/NTSC_U/BG_U_L.PVR`; Card Manager adds that one file from openMenu's release when it is missing | Optional |
 | `PELICAN.BIN` | CodeBreaker, for the "Play with CodeBreaker cheats" option. Added from Card Manager's Art and info page | Optional |
+| `LAUNCH.DAT` | The Start with and Video chosen for games in Card Manager's Edit window, one byte per slot (2.18). Without it every game starts as System says | Optional, added by SWIRL |
+| `HDRLOGO.PVR`, `HDRLOGOA.PVR` | The header logo in orange, blue and red (2.15, red from 2.18), and the same without its white ground (2.18) | Optional, added by SWIRL |
 | `BLEEM.BIN` | Bleem, for PlayStation discs. Added from Card Manager's Art and info page, or kept from a GDMENU disc | Optional |
 | `GDEMUNFO.TXT` | Notes which tool made the disc | Optional |
 | `LANG.DAT` | The menu's translations (2.16) | Optional, added by SWIRL |
@@ -67,7 +69,7 @@ Card Manager keeps your edits here so they survive menu rebuilds and moving the 
 | `menu.json` | What the menu in `01` was built from, so the window can say which changes are still waiting (2.17) |
 | `BG/` | Your backdrop pictures and their index (2.17) |
 | `BGM.ADP` | Your own menu music, converted. `BGM2.ADP` to `BGM9.ADP` are further tracks; each `BGMn.TXT` remembers the file a track came from |
-| `BLEEM/BLEEM.BIN` | Your own Bleem, put on the menu disc at every Update SWIRL (2.18). `BLEEM.NONE` marks that you removed it |
+| `BLEEM/BLEEM.BIN` | Your own Bleem, put on the menu disc at every Update SWIRL (2.18). `BLEEM.NONE` and `CODEBREAKER.NONE` mark that you removed it |
 | `BGM.THEME` | Marks that you chose the SWIRL theme music |
 | `card-id.txt` | A random ID so PC backups of this card are recognised |
 | `legacy_ini.json` | Keys from an openMenu or GDMENU `OPENMENU.INI` that SWIRL does not use, kept by product and written back |

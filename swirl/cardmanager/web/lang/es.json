@@ -941,5 +941,20 @@
  "Bleem added. Click Update SWIRL to put it on the card.": "Bleem añadido. Haz clic en Update SWIRL para ponerlo en la tarjeta.",
  "Remove Bleem from this card's settings? It is taken off the menu disc at the next Update SWIRL.": "¿Quitar Bleem de los ajustes de esta tarjeta? Se retira del disco del menú en el próximo Update SWIRL.",
  "This card has 1 PlayStation disc.": "Esta tarjeta tiene 1 disco de PlayStation.",
- "This card has {n} PlayStation discs.": "Esta tarjeta tiene {n} discos de PlayStation."
+ "This card has {n} PlayStation discs.": "Esta tarjeta tiene {n} discos de PlayStation.",
+ "The blocks a save needs. For a game with several save files, a range: 10-38.": "Los bloques que necesita una partida. Para un juego con varias partidas, un rango: 10-38.",
+ "10 or 10-38": "10 o 10-38",
+ "Start with": "Iniciar con",
+ "What this game starts with on the Dreamcast, unless you change it there.": "Con qué empieza este juego en la Dreamcast, salvo que lo cambies allí.",
+ "As set in System": "Como en Sistema",
+ "Animation and SEGA screen": "Animación y SEGA",
+ "Boot animation": "Animación de arranque",
+ "SEGA screen": "Pantalla SEGA",
+ "Straight to the game": "Directo al juego",
+ "Video": "Vídeo",
+ "Force VGA lets every game use a VGA cable. Game default leaves it to the game.": "Forzar VGA deja que cada juego use un cable VGA. Ajuste del juego lo deja en manos del juego.",
+ "Force VGA": "Forzar VGA",
+ "Game default": "Ajuste del juego",
+ "Start with and Video are what this game starts with on the Dreamcast. A choice made on the console (press <b>X</b> on the game for <b>Options</b>) still wins. For a game with several discs, set them on disc 1.": "Iniciar con y Vídeo son con lo que empieza este juego en la Dreamcast. Una elección hecha en la consola (<b>X</b> en el juego para <b>Opciones</b>) sigue teniendo prioridad. En un juego de varios discos, ajústalos en el disco 1.",
+ "Type a number of blocks up to 200, or a range like 10-38.": "Escribe un número de bloques hasta 200, o un rango como 10-38."
 }

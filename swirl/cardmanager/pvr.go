@@ -140,6 +140,29 @@ func encodePVR565(img image.Image, size int) []byte {
 	return append(hdr, data...)
 }
 
+// encodePVR4444 makes a square twiddled ARGB4444 texture with the same headers: colour and transparency as
+// they are, four bits each. img must already be size x size.
+func encodePVR4444(img *image.NRGBA, size int) []byte {
+	data := make([]byte, size*size*2)
+	for y := 0; y < size; y++ {
+		for x := 0; x < size; x++ {
+			c := img.NRGBAAt(x, y)
+			v := uint16(c.A>>4)<<12 | uint16(c.R>>4)<<8 | uint16(c.G>>4)<<4 | uint16(c.B>>4)
+			binary.LittleEndian.PutUint16(data[twiddleIdx(x, y)*2:], v)
+		}
+	}
+	hdr := make([]byte, 32)
+	copy(hdr, "GBIX")
+	binary.LittleEndian.PutUint32(hdr[4:], 8)
+	copy(hdr[16:], "PVRT")
+	binary.LittleEndian.PutUint32(hdr[20:], uint32(len(data)+8))
+	hdr[24] = 2 // ARGB4444
+	hdr[25] = 1 // square twiddled
+	binary.LittleEndian.PutUint16(hdr[28:], uint16(size))
+	binary.LittleEndian.PutUint16(hdr[30:], uint16(size))
+	return append(hdr, data...)
+}
+
 // fitSquare centre crops to a square and resamples with a box filter (down) or bilinear (up).
 func fitSquare(img image.Image, size int) *image.NRGBA {
 	b := img.Bounds()

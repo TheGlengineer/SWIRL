@@ -3,6 +3,37 @@
 SWIRL (the menu) and SWIRL Card Manager share one version number. Card Manager patch releases (2.11.1)
 may ship without menu changes; the menu then keeps its major.minor version (2.11).
 
+## [2.18.0-preview.2]
+
+The rest of what people asked for in the launch thread that can be built without new hardware, on top of preview 1 (which was never published): a Home you can move through faster and put in the order you like, the logo without its white box, a game's start settings from the PC, and VMU blocks as a range.
+
+**Tested on:** Flycast with the 2.18 menu: the row going round at both ends; Up and Down skipping five games with the footer saying so; Home in release year order; Logo background None on the header; a game page saying "Needs 10 to 38 VMU blocks"; a game whose LAUNCH.DAT byte says Straight to the game and Game default showing exactly that in its launch options, marked custom. The Go suite with new checks for LAUNCH.DAT (every choice's byte, only the game the edit was made for, gone again with the last choice), the block range in the META record, the logo sheet without a ground, and Remove CodeBreaker taking it off the disc; the host checks with every bit of the settings byte and the LAUNCH.DAT reader; the Edit window driven headless (a bad range refused with a message, a range and both start settings saved and read back). Not on a console yet. No game was launched with settings from LAUNCH.DAT: the emulator starts any image whatever the settings say, so that part needs the console.
+
+**What to test:** everything under preview 1, plus (5) Home: Left at the first game and Right at the last go round; System > Home up / down: Skip 5 games; System > Home order; (6) System > Logo background: None, after Update SWIRL; (7) in Card Manager, a game's Edit window: Start with and Video, Update SWIRL, then on the Dreamcast the game's Options show them and the game starts that way; (8) VMU blocks as `10-38` in the Edit window, then the game page; (9) Art and info > Remove CodeBreaker, Update SWIRL: the option is greyed on the Dreamcast again.
+
+### Menu
+
+- **Home goes round**: Left at the first game goes to the last, Right at the last goes to the first. Holding a direction still stops at the end. (ExultentPisces)
+- **System > Home up / down**: Library, Surprise me (as before) or Skip 5 games, which makes Up and Down move five games along the row. (ExultentPisces)
+- **System > Home order**: Name (as before), Recently played, Most played, Release year or Card order, the Library's own sorts. (ExultentPisces)
+- **System > Logo background**: White (as before) or None, the logo straight on the header with light lettering. Needs the second logo sheet this Card Manager writes; the row is not offered without it. (_lnc0gnit0_)
+- **A range of VMU blocks** on the game page: "Needs 10 to 38 VMU blocks" for a game that keeps several save files. (GoldenGuy444)
+- **Start settings from the PC**: the menu reads `LAUNCH.DAT` from the menu disc and starts each game with the Start with and Video chosen for it in Card Manager. What you choose on the console still wins, Reset to defaults goes back to the PC's choice, and without the file nothing changes.
+- The four new settings share the byte that holds TV refresh and Home shows; every bit of it now has a meaning. A 2.17.1 menu keeps TV refresh and Home shows and drops the rest.
+
+### Card Manager
+
+- **Edit window: Start with and Video** for a game, or As set in System. Written to `LAUNCH.DAT` at Update SWIRL, one byte per slot. For a game with several discs, set them on disc 1. (GoldenGuy444)
+- **Edit window: VMU blocks takes a range.** `10-38` used to turn into 0 without a word, because the box only took a number. It now takes a number or a range, says so when it gets something else, and keeps the top of the range in the META record's spare byte, which openMenu ignores.
+- **Remove CodeBreaker takes it off the menu disc** at the next Update SWIRL. Until now a disc that already carried it kept it, although the question said otherwise.
+- The second logo sheet (`HDRLOGOA.PVR`): the three logos without their white ground, the swirl with its own transparency.
+- **Questions people ask**: a short [FAQ](docs/FAQ.md) for anyone new to SWIRL or GDEMU, from questions in the launch thread that went unanswered. 15 new window strings and 10 menu strings in five languages.
+
+### Known limits
+
+- The known limits of [2.17.1](#2171) still apply.
+- Not in this release, and why: saves to the serial SD adapter (needs the adapter on the bench), who is online (a release of its own), a light theme (every screen is drawn for a dark ground; it belongs with themes), the selected cover bouncing (it would change how Home looks for everyone; it waits for a setting of its own).
+
 ## [2.18.0-preview.1]
 
 Three asks from issue #12: your own Bleem on the menu disc, the red swirl, and a Home that shows only what you played or your favorites. A preview: it goes to the preview channel first.

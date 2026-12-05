@@ -104,7 +104,7 @@ func menuInputs(root string, c *Card) map[string]string {
 		"art":         fingerprint(dirListing(filepath.Join(sw, "art"))),
 		"collections": fingerprint(fileBytes(filepath.Join(sw, "collections.json"))),
 		"look":        fingerprint(look...),
-		"extras":      fingerprint(fileStat(filepath.Join(sw, "CODEBREAKER")), fileStat(filepath.Join(sw, "BLEEM", "BLEEM.BIN")), fileStat(filepath.Join(sw, "BLEEM.NONE")), dirListing(filepath.Join(sw, "shots")), fileBytes(filepath.Join(sw, "vmucap.json")), fileStat(filepath.Join(sw, legacyININame))),
+		"extras":      fingerprint(fileStat(filepath.Join(sw, "CODEBREAKER")), fileStat(filepath.Join(sw, "CODEBREAKER.NONE")), fileStat(filepath.Join(sw, "BLEEM", "BLEEM.BIN")), fileStat(filepath.Join(sw, "BLEEM.NONE")), dirListing(filepath.Join(sw, "shots")), fileBytes(filepath.Join(sw, "vmucap.json")), fileStat(filepath.Join(sw, legacyININame))),
 		"version":     fingerprint(version, swirlHash(swirlBinary)),
 	}
 }

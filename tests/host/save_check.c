@@ -66,7 +66,8 @@ static int check(const char *path) {
     printf("  written again, it does not read back the same\n");
     return 1;
   }
-  /* TV refresh (2.17.1): the 50 Hz bit survives a write and a read; bits no SWIRL knows yet are dropped */
+  /* TV refresh (2.17.1): the 50 Hz bit survives a write and a read. In 2.17.1 the bits no SWIRL knew were
+     dropped; from 2.18 every bit of the byte has a meaning, so the one beside it is kept too */
   {
     sw_prefs q = p;
     q.opts5 = SW_OPT5_PAL50 | 0x80;
@@ -76,7 +77,7 @@ static int check(const char *path) {
     sw_stat sq[SW_SAVE_MAX_STATS];
     int nq = 0, lq = 0;
     uint32_t sqn = 0;
-    if (sw_save_parse(o2, l2, &q2, sq, &nq, &lq, &sqn) != 0 || q2.opts5 != SW_OPT5_PAL50 || !sw_prefs_pal50(&q2)) {
+    if (sw_save_parse(o2, l2, &q2, sq, &nq, &lq, &sqn) != 0 || q2.opts5 != (SW_OPT5_PAL50 | 0x80) || !sw_prefs_pal50(&q2)) {
       printf("  the TV refresh setting does not survive a write and a read (%02x)\n", q2.opts5);
       return 1;
     }
@@ -107,6 +108,60 @@ static int check(const char *path) {
     if (sw_prefs_home(&q3) != SW_HOME_RECENT_ALL) {
       printf("  an unknown Home shows value must read as Recent, then all games\n");
       return 1;
+    }
+    /* 2.18's other bits of the same byte: Home order, Home up and down, the logo without its plate. Each
+       keeps to its own bits, all of them survive a write and a read, and an order no SWIRL knows reads as
+       by name */
+    q3.opts5 = 0;
+    sw_prefs_set_home(&q3, SW_HOME_RECENT);
+    sw_prefs_set_home_sort(&q3, 4);
+    q3.opts5 |= SW_OPT5_PAL50 | SW_OPT5_HOME_SKIP | SW_OPT5_LOGO_BARE;
+    if (q3.opts5 != (0x01 | 0x04 | 0x08 | 0x40 | 0x80) || sw_prefs_home(&q3) != SW_HOME_RECENT || sw_prefs_home_sort(&q3) != 4) {
+      printf("  the 2.18 settings do not sit in their own bits (%02x)\n", q3.opts5);
+      return 1;
+    }
+    {
+      const int l5 = sw_save_build(o3, &q3, st, n, seq + 5);
+      sw_prefs q5;
+      if (sw_save_parse(o3, l5, &q5, s3, &n3b, &l3b, &sq3) != 0 || q5.opts5 != q3.opts5) {
+        printf("  the 2.18 settings do not survive a write and a read (%02x)\n", q5.opts5);
+        return 1;
+      }
+    }
+    sw_prefs_set_home_sort(&q3, 2);
+    if (sw_prefs_home_sort(&q3) != 2 || sw_prefs_home(&q3) != SW_HOME_RECENT || !(q3.opts5 & SW_OPT5_HOME_SKIP) || !(q3.opts5 & SW_OPT5_LOGO_BARE) || !sw_prefs_pal50(&q3)) {
+      printf("  setting the Home order disturbs its neighbours (%02x)\n", q3.opts5);
+      return 1;
+    }
+    q3.opts5 = 0x70;
+    if (sw_prefs_home_sort(&q3) != 0) {
+      printf("  an unknown Home order must read as by name\n");
+      return 1;
+    }
+    /* LAUNCH.DAT (2.18): the file Card Manager writes, a short one, a wrong version, and not one at all */
+    {
+      const uint8_t good[] = {'S', 'W', 'L', 'N', 1, 0, 5, 0, 0, 0, 0, 0x64, 0x40};
+      uint8_t slots[16];
+      memset(slots, 0xEE, sizeof(slots));
+      if (sw_launch_dat_parse(good, (int)sizeof(good), slots, 16) != 5 || slots[3] != 0x64 || slots[4] != 0x40 || slots[0] != 0 || slots[5] != 0xEE) {
+        printf("  LAUNCH.DAT is not read as written\n");
+        return 1;
+      }
+      if (sw_launch_dat_parse(good, (int)sizeof(good) - 2, slots, 16) != 3) {
+        printf("  a short LAUNCH.DAT must give the slots that are there\n");
+        return 1;
+      }
+      if (sw_launch_dat_parse(good, (int)sizeof(good), slots, 2) != 2) {
+        printf("  LAUNCH.DAT must not be read past the room given\n");
+        return 1;
+      }
+      uint8_t bad[sizeof(good)];
+      memcpy(bad, good, sizeof(good));
+      bad[4] = 2;
+      if (sw_launch_dat_parse(bad, (int)sizeof(bad), slots, 16) != 0 || sw_launch_dat_parse((const uint8_t *)"OPENMENU", 8, slots, 16) != 0 || sw_launch_dat_parse(good, 5, slots, 16) != 0) {
+        printf("  a LAUNCH.DAT of another version, or a file that is not one, must give nothing\n");
+        return 1;
+      }
     }
     q3.logo = SW_LOGO_RED;
     const int l4 = sw_save_build(o3, &q3, st, n, seq + 4);

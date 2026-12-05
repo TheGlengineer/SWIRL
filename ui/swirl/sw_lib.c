@@ -882,8 +882,43 @@ sw_launch sw_lib_launch_default(void) {
   return l;
 }
 
-sw_launch sw_lib_launch_get(const sw_game *g) {
+/* LAUNCH.DAT (2.18): the Start with and Video chosen per game in Card Manager, one byte per slot. Kept as read;
+   a choice made on the console (in the game's stat) always wins over it. */
+#define LAUNCH_DAT_MAX 4100
+static uint8_t launch_dat[LAUNCH_DAT_MAX];
+static int launch_dat_n;
+
+void sw_lib_load_launch_dat(void) {
+  launch_dat_n = 0;
+  file_t fd = fs_open("/cd/LAUNCH.DAT", O_RDONLY);
+  if (fd == FILEHND_INVALID) return;
+  static uint8_t buf[LAUNCH_DAT_MAX + 8];
+  const int got = (int)fs_read(fd, buf, sizeof(buf));
+  fs_close(fd);
+  launch_dat_n = got > 0 ? sw_launch_dat_parse(buf, got, launch_dat, LAUNCH_DAT_MAX) : 0;
+  int set = 0;
+  for (int i = 0; i < launch_dat_n; i++) set += (launch_dat[i] & (SW_LAUNCH_BOOT_SET | SW_LAUNCH_VIDEO_SET)) != 0;
+  sw_trace("LAUNCH.DAT: %d slots, %d games with a start chosen in Card Manager", launch_dat_n, set);
+}
+
+static uint8_t launch_pc_flags(const sw_game *g) {
+  if (!g || !g->item) return 0;
+  const unsigned slot = g->item->slot_num;
+  return slot < (unsigned)launch_dat_n ? launch_dat[slot] : 0;
+}
+
+int sw_lib_launch_from_pc(const sw_game *g) { return (launch_pc_flags(g) & (SW_LAUNCH_BOOT_SET | SW_LAUNCH_VIDEO_SET)) != 0; }
+
+sw_launch sw_lib_launch_base(const sw_game *g) {
   sw_launch l = sw_lib_launch_default();
+  const uint8_t f = launch_pc_flags(g);
+  if (f & SW_LAUNCH_VIDEO_SET) l.vga = !(f & 4);
+  if (f & SW_LAUNCH_BOOT_SET) l.boot = (f >> 3) & 3;
+  return l;
+}
+
+sw_launch sw_lib_launch_get(const sw_game *g) {
+  sw_launch l = sw_lib_launch_base(g);
   sw_stat *s = sw_stat_get(g, 0);
   if (s) {
     l.region = s->flags & 3;
@@ -897,7 +932,7 @@ sw_launch sw_lib_launch_get(const sw_game *g) {
 }
 
 void sw_lib_launch_set(const sw_game *g, sw_launch l) {
-  const sw_launch d = sw_lib_launch_default();
+  const sw_launch d = sw_lib_launch_base(g);
   uint8_t f = 0;
   if (l.region != SW_REGION_AUTO || l.vga != d.vga || l.boot != d.boot) /* a choice of its own: every part stored */
     f = (uint8_t)((l.region & 3) | (l.vga ? 0 : 4) | SW_FLAG_VIDEO_SET | ((l.boot & 3) << 3) | SW_FLAG_BOOT_SET);

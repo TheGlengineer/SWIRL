@@ -2,6 +2,9 @@
 - Your own Bleem. Art and info > Bleem takes your BLEEM.BIN and puts it on the menu disc, for the PlayStation discs on your card.
 - Home shows what you choose. System > Home shows on the Dreamcast: recent then all games, only recently played, or your favorites.
 - The red swirl. System > Header logo has Red next to Orange and Blue, after an Update SWIRL.
+- A faster Home. The row goes round at both ends, Up and Down can skip five games, and Home takes the Library's sorts. All under System on the Dreamcast.
+- Start settings from here. A game's Edit window has Start with and Video; the Dreamcast starts the game that way.
+- Smaller things. The logo without its white box (System > Logo background), VMU blocks as a range like 10-38, and Remove CodeBreaker now takes it off the disc.
 
 # What's new in 2.17.1
 - Reading a card shows its progress. The folder it is on, a line per folder with the time it took, and a disc that cannot be read in 30 seconds is skipped with a warning instead of holding the card.

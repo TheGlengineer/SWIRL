@@ -941,5 +941,20 @@
  "Bleem added. Click Update SWIRL to put it on the card.": "Bleem adicionado. Clique em Update SWIRL para colocá-lo no cartão.",
  "Remove Bleem from this card's settings? It is taken off the menu disc at the next Update SWIRL.": "Remover o Bleem das configurações deste cartão? Ele sai do disco do menu no próximo Update SWIRL.",
  "This card has 1 PlayStation disc.": "Este cartão tem 1 disco de PlayStation.",
- "This card has {n} PlayStation discs.": "Este cartão tem {n} discos de PlayStation."
+ "This card has {n} PlayStation discs.": "Este cartão tem {n} discos de PlayStation.",
+ "The blocks a save needs. For a game with several save files, a range: 10-38.": "Os blocos de que um save precisa. Para um jogo com vários saves, um intervalo: 10-38.",
+ "10 or 10-38": "10 ou 10-38",
+ "Start with": "Iniciar com",
+ "What this game starts with on the Dreamcast, unless you change it there.": "Com o que este jogo inicia no Dreamcast, a menos que você mude lá.",
+ "As set in System": "Como em Sistema",
+ "Animation and SEGA screen": "Animação e SEGA",
+ "Boot animation": "Animação de abertura",
+ "SEGA screen": "Tela da SEGA",
+ "Straight to the game": "Direto para o jogo",
+ "Video": "Vídeo",
+ "Force VGA lets every game use a VGA cable. Game default leaves it to the game.": "Forçar VGA deixa cada jogo usar um cabo VGA. Padrão do jogo deixa a decisão com o jogo.",
+ "Force VGA": "Forçar VGA",
+ "Game default": "Padrão do jogo",
+ "Start with and Video are what this game starts with on the Dreamcast. A choice made on the console (press <b>X</b> on the game for <b>Options</b>) still wins. For a game with several discs, set them on disc 1.": "Iniciar com e Vídeo são com o que este jogo inicia no Dreamcast. Uma escolha feita no console (<b>X</b> no jogo para <b>Opções</b>) continua valendo. Para um jogo com vários discos, ajuste no disco 1.",
+ "Type a number of blocks up to 200, or a range like 10-38.": "Digite um número de blocos até 200, ou um intervalo como 10-38."
 }

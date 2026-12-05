@@ -98,11 +98,16 @@ typedef struct sw_prefs {
   uint8_t pic_dim;     /* 0..10 darkening over the picture (4 when the save has no PRF5 block) */
   uint8_t opts5;       /* the fourth byte of the PRF5 block (zero before 2.17.1; a 2.17.0 menu clears it on read):
                           bit 2 the menu at 50 Hz on a European TV (2.17.1); bits 0-1 what Home shows (2.18,
-                          SW_HOME_*; a 2.17.1 menu keeps them, older ones read Recent then all games) */
+                          SW_HOME_*; a 2.17.1 menu keeps them, older ones read Recent then all games); bit 3
+                          Up and Down on Home skip five games; bits 4-6 the order of Home's games (SW_SORT_*);
+                          bit 7 the header logo without its white plate (all 2.18; a 2.17.1 menu drops bits 3-7) */
 } sw_prefs;
 #define SW_OPT5_PAL50 0x04
 #define SW_OPT5_HOME 0x03
-#define SW_OPT5_KNOWN 0x07 /* bits kept when the file is read; the rest are dropped */
+#define SW_OPT5_HOME_SKIP 0x08
+#define SW_OPT5_HOME_SORT 0x70
+#define SW_OPT5_LOGO_BARE 0x80
+#define SW_OPT5_KNOWN 0xFF /* bits kept when the file is read (every bit has a meaning from 2.18 on) */
 static inline int sw_prefs_pal50(const sw_prefs *p) { return (p->opts5 & SW_OPT5_PAL50) != 0; }
 /* System > Home shows (2.18): the recently played games then every game (as always), only the recently played,
    or the favorites. A value no SWIRL knows reads as the first. */
@@ -112,6 +117,12 @@ static inline int sw_prefs_home(const sw_prefs *p) {
   return h < SW_HOME_COUNT ? h : SW_HOME_RECENT_ALL;
 }
 static inline void sw_prefs_set_home(sw_prefs *p, int h) { p->opts5 = (uint8_t)((p->opts5 & ~SW_OPT5_HOME) | (h & SW_OPT5_HOME)); }
+/* the order of Home's games (2.18): a Library sort; a value no SWIRL knows reads as by name */
+static inline int sw_prefs_home_sort(const sw_prefs *p) {
+  const int s = (p->opts5 & SW_OPT5_HOME_SORT) >> 4;
+  return s < 5 /* SW_SORT_COUNT */ ? s : 0;
+}
+static inline void sw_prefs_set_home_sort(sw_prefs *p, int s) { p->opts5 = (uint8_t)((p->opts5 & ~SW_OPT5_HOME_SORT) | ((s << 4) & SW_OPT5_HOME_SORT)); }
 #define SW_BG_MAX 8
 #define SW_BACKDROP_COUNT 8 /* cover colour, night, seasonal, tide, spiral, starfield, embers, horizon */
 enum { SW_START_BOTH = 0, SW_START_ANIMATION, SW_START_LICENSE, SW_START_NONE, SW_START_COUNT };
@@ -138,6 +149,17 @@ void sw_lib_launch_set(const sw_game *g, sw_launch l);
 /* the settings a game starts with when nothing is set for it: System > Start games with and Video (2.15),
    otherwise SW_BOOT_DEFAULT and Force VGA */
 sw_launch sw_lib_launch_default(void);
+/* what a game starts with before any choice made on the console: the default above, with the Start with and
+   Video set for this game in Card Manager's Edit window (LAUNCH.DAT, 2.18) on top */
+sw_launch sw_lib_launch_base(const sw_game *g);
+int sw_lib_launch_from_pc(const sw_game *g); /* 1 when LAUNCH.DAT holds a choice for this game */
+void sw_lib_load_launch_dat(void);           /* reads /cd/LAUNCH.DAT; a missing or damaged file means no choices */
+/* LAUNCH.DAT, plain so tests/host can check it: "SWLN", version 1, count, then one byte per slot (index = slot
+   number): bit 2 Game default video with SW_LAUNCH_VIDEO_SET, bits 3-4 the boot mode with SW_LAUNCH_BOOT_SET.
+   Returns the number of slots taken in, 0 for a file that is not one. */
+#define SW_LAUNCH_BOOT_SET 0x20
+#define SW_LAUNCH_VIDEO_SET 0x40
+int sw_launch_dat_parse(const uint8_t *data, int len, uint8_t *out, int cap);
 
 /* the most recently played game, or -1 */
 int sw_lib_last_played(void);

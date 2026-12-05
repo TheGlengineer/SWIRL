@@ -941,5 +941,20 @@
  "Bleem added. Click Update SWIRL to put it on the card.": "Bleem hinzugefügt. Klicken Sie auf Update SWIRL, um es auf die Karte zu bringen.",
  "Remove Bleem from this card's settings? It is taken off the menu disc at the next Update SWIRL.": "Bleem aus den Einstellungen dieser Karte entfernen? Es wird beim nächsten Update SWIRL von der Menü-Disc genommen.",
  "This card has 1 PlayStation disc.": "Diese Karte hat 1 PlayStation-Disc.",
- "This card has {n} PlayStation discs.": "Diese Karte hat {n} PlayStation-Discs."
+ "This card has {n} PlayStation discs.": "Diese Karte hat {n} PlayStation-Discs.",
+ "The blocks a save needs. For a game with several save files, a range: 10-38.": "Die Blöcke, die ein Spielstand braucht. Bei einem Spiel mit mehreren Spielständen ein Bereich: 10-38.",
+ "10 or 10-38": "10 oder 10-38",
+ "Start with": "Starten mit",
+ "What this game starts with on the Dreamcast, unless you change it there.": "Womit dieses Spiel auf der Dreamcast startet, solange Sie es dort nicht ändern.",
+ "As set in System": "Wie in System eingestellt",
+ "Animation and SEGA screen": "Animation und SEGA",
+ "Boot animation": "Startanimation",
+ "SEGA screen": "SEGA-Bildschirm",
+ "Straight to the game": "Direkt ins Spiel",
+ "Video": "Video",
+ "Force VGA lets every game use a VGA cable. Game default leaves it to the game.": "VGA erzwingen lässt jedes Spiel ein VGA-Kabel nutzen. Spielstandard überlässt es dem Spiel.",
+ "Force VGA": "VGA erzwingen",
+ "Game default": "Spielstandard",
+ "Start with and Video are what this game starts with on the Dreamcast. A choice made on the console (press <b>X</b> on the game for <b>Options</b>) still wins. For a game with several discs, set them on disc 1.": "Starten mit und Video legen fest, womit dieses Spiel auf der Dreamcast startet. Eine Wahl auf der Konsole (<b>X</b> auf dem Spiel für <b>Optionen</b>) hat weiterhin Vorrang. Bei einem Spiel mit mehreren Discs auf Disc 1 einstellen.",
+ "Type a number of blocks up to 200, or a range like 10-38.": "Geben Sie eine Blockzahl bis 200 ein oder einen Bereich wie 10-38."
 }

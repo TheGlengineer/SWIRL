@@ -16,6 +16,10 @@ import (
 
 func cbDir(root string) string { return filepath.Join(root, editsDir, "CODEBREAKER") }
 
+// cbNone marks that the owner removed CodeBreaker (2.18): the next Update SWIRL takes PELICAN.BIN and CHEATS
+// off the menu disc, which until then kept whatever the old disc carried.
+func cbNone(root string) string { return filepath.Join(root, editsDir, "CODEBREAKER.NONE") }
+
 type CodeBreakerInfo struct {
 	Present bool  `json:"present"`
 	Bytes   int64 `json:"bytes"`
@@ -104,6 +108,7 @@ func SetCodeBreaker(root, src string, log Logger) error {
 		os.RemoveAll(tmp)
 		return err
 	}
+	os.Remove(cbNone(root))
 	if cheats > 0 {
 		log("Kept CodeBreaker with %d cheat files. Click Update SWIRL to put it on the card.", cheats)
 	} else {
@@ -113,19 +118,31 @@ func SetCodeBreaker(root, src string, log Logger) error {
 }
 
 func RemoveCodeBreaker(root string) error {
-	return os.RemoveAll(cbDir(root))
+	if err := os.RemoveAll(cbDir(root)); err != nil {
+		return err
+	}
+	return os.WriteFile(cbNone(root), nil, 0o644)
 }
 
 // addCodeBreaker puts the owner's CodeBreaker on the menu disc being built. Without one, a CodeBreaker the old
-// menu disc already had is left as it is.
+// menu disc already had is left as it is, unless the owner removed CodeBreaker here.
 func addCodeBreaker(root, data string, log Logger) error {
-	if !GetCodeBreakerInfo(root).Present {
+	present, removed := GetCodeBreakerInfo(root).Present, fileExists(cbNone(root))
+	if !present && !removed {
 		return nil
 	}
+	had := false
 	for _, e := range listDir(data) {
 		if strings.EqualFold(e, "PELICAN.BIN") || strings.EqualFold(e, "CHEATS") {
 			os.RemoveAll(filepath.Join(data, e))
+			had = true
 		}
+	}
+	if !present {
+		if had {
+			log("Took CodeBreaker off the menu disc")
+		}
+		return nil
 	}
 	if err := copyFile(filepath.Join(cbDir(root), "PELICAN.BIN"), filepath.Join(data, "PELICAN.BIN")); err != nil {
 		return err
