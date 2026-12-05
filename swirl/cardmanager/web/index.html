@@ -654,6 +654,9 @@ html.i18n-pending body{visibility:hidden}
           <div class="panel"><h3>CodeBreaker</h3>
             <p class="hint tight" id="cbInfo">SWIRL can start games with CodeBreaker cheats. Pick your own CodeBreaker PELICAN.BIN file once.</p>
             <div class="row" style="margin-top:.8rem"><button class="btn" id="cbPick" disabled>Add CodeBreaker</button><button class="btn" id="cbRemove" hidden>Remove CodeBreaker</button></div></div>
+          <div class="panel"><h3>Bleem</h3>
+            <p class="hint tight" id="blInfo">SWIRL can start PlayStation discs through Bleem. Pick your own BLEEM.BIN file once.</p>
+            <div class="row" style="margin-top:.8rem"><button class="btn" id="blPick" disabled>Add Bleem</button><button class="btn" id="blRemove" hidden>Remove Bleem</button></div></div>
         </div>
       </section>
 
@@ -1165,7 +1168,7 @@ async function api(path, body) {
 // window makes (a POST that is not a setting of the window itself) asks the card again, a moment later.
 const NO_PENDING = /^\/api\/(uiprefs|job|remember|report|update|app|quit|bye|peek|checksource|dbdownload|shots\/online|vmucap)/;
 let pending = { known: false, sections: [] }, pendingTimer = 0;
-const PENDING_NAMES = { games: "Games", edits: "Game edits", art: "Box art and VMU screens", collections: "Collections", look: "Look and sound", extras: "CodeBreaker, screenshots or VMU captures", version: "A newer SWIRL" }; /* t("Games") t("Game edits") t("Box art and VMU screens") t("Collections") t("Look and sound") t("CodeBreaker, screenshots or VMU captures") t("A newer SWIRL") */
+const PENDING_NAMES = { games: "Games", edits: "Game edits", art: "Box art and VMU screens", collections: "Collections", look: "Look and sound", extras: "CodeBreaker, Bleem, screenshots or VMU captures", version: "A newer SWIRL" }; /* t("Games") t("Game edits") t("Box art and VMU screens") t("Collections") t("Look and sound") t("CodeBreaker, Bleem, screenshots or VMU captures") t("A newer SWIRL") */
 function queuePending() { clearTimeout(pendingTimer); pendingTimer = setTimeout(refreshPending, 400); }
 async function refreshPending() {
   if (!card) return;
@@ -1868,7 +1871,7 @@ function brRender() {
       ${ico(e.kind === "drive" ? e.dtype : e.kind)}
       <span class="nm"><b title="${esc(e.name)}">${esc(e.name)}</b><small>${brInfo(e)}</small></span>
       <span class="brc-size">${size}</span><span class="brc-date">${e.kind === "drive" ? "" : fmtDate(e.modified)}</span></div>`;
-  }).join("") : `<div class="brempty">${br.res.path ? (br.res.hidden ? t("No {what} in this folder ({n} other files hidden)", { what: br.kind === "music" ? t("music files") : br.kind === "dats" ? t("DAT files") : br.kind === "codebreaker" ? t(".BIN files") : t("games"), n: br.res.hidden }) : t("This folder is empty")) : t("No drives found")}</div>`;
+  }).join("") : `<div class="brempty">${br.res.path ? (br.res.hidden ? t("No {what} in this folder ({n} other files hidden)", { what: br.kind === "music" ? t("music files") : br.kind === "dats" ? t("DAT files") : (br.kind === "codebreaker" || br.kind === "bleem") ? t(".BIN files") : t("games"), n: br.res.hidden }) : t("This folder is empty")) : t("No drives found")}</div>`;
   $("brList").querySelectorAll(".brrow").forEach(d => {
     const cb = d.querySelector("input");
     if (cb) { cb.onclick = ev => ev.stopPropagation(); cb.onchange = () => brPick(cb.value, cb.checked); }
@@ -1991,7 +1994,7 @@ $("dbGet").onclick = () => card && startJob(t("Box art and info"), "/api/dbdownl
 let colls = [], colEdit = -1, colPick = new Set();
 async function loadExtras() {
   if (!card) return;
-  ["healthGo", "previewGo", "colNew", "musicPick", "cbPick", "shotGo"].forEach(id => $(id).disabled = false);
+  ["healthGo", "previewGo", "colNew", "musicPick", "cbPick", "blPick", "shotGo"].forEach(id => $(id).disabled = false);
   try { colls = await api("/api/collections?root=" + encodeURIComponent(card.root)) || []; } catch (e) { colls = []; }
   $("colList").className = "";
   $("colList").innerHTML = colls.length ? colls.map((c, i) => `<div class="colrow"><span>${esc(c.name)} <span class="count">${tn((c.products || []).length, "1 game", "{n} games")}${c.rule && !ruleEmpty(c.rule) ? ` · ${t("rule:")} ${esc(ruleSummary(c.rule))}` : ""}</span></span><button class="btn small" data-ce="${i}">${t("Edit")}</button><button class="btn small" data-cd="${i}">${t("Delete")}</button></div>`).join("")
@@ -2032,6 +2035,17 @@ async function loadExtras() {
       : t("SWIRL can start games with CodeBreaker cheats, but can't include CodeBreaker itself. Pick your own <b>PELICAN.BIN</b> (from your CodeBreaker disc) once. A <b>CHEATS</b> folder or <b>FCDCHEATS.BIN</b> next to it is added too.");
     $("cbRemove").hidden = !cb.present;
     $("cbPick").textContent = cb.present ? t("Replace CodeBreaker") : t("Add CodeBreaker");
+  } catch (e) {}
+  try {
+    const bl = await api("/api/bleem?root=" + encodeURIComponent(card.root));
+    const games = bl.games ? " " + tn(bl.games, "This card has 1 PlayStation disc.", "This card has {n} PlayStation discs.") : "";
+    $("blInfo").innerHTML = bl.present
+      ? `<span class="yes">${t("Bleem is set.")}</span> ${t("Click Update SWIRL to put it on the card. On the Dreamcast, a PlayStation disc then starts with Play in Bleem.")}${games}`
+      : (bl.onDisc
+        ? `<span class="yes">${t("The menu disc already carries a BLEEM.BIN, kept from the card's earlier menu.")}</span> ${t("Pick your own here to replace it.")}${games}`
+        : t("SWIRL can start PlayStation discs through Bleem, but can't include Bleem itself. Pick your own <b>BLEEM.BIN</b> (from your Bleemcast disc) once.") + games);
+    $("blRemove").hidden = !bl.present;
+    $("blPick").textContent = bl.present ? t("Replace Bleem") : t("Add Bleem");
   } catch (e) {}
   const withShots = card.games.filter(g => g.shots).length;
   $("shotInfo").textContent = t("{n} of {total} games have screenshots. They show on each game's detail screen in SWIRL.", { n: withShots, total: card.games.length });
@@ -2113,6 +2127,15 @@ $("cbPick").onclick = () => browse({ title: t("Pick CodeBreaker's PELICAN.BIN"),
   try { await api("/api/codebreaker", { root: card.root, file: p }); log(t("CodeBreaker added. Click Update SWIRL to put it on the card."), "ok"); } catch (e) { alert(e.message); }
   loadExtras();
 });
+$("blPick").onclick = () => browse({ title: t("Pick Bleem's BLEEM.BIN"), kind: "bleem", pickFile: true, hint: t("Click BLEEM.BIN from your Bleemcast disc.") }, async p => {
+  try { await api("/api/bleem", { root: card.root, file: p }); log(t("Bleem added. Click Update SWIRL to put it on the card."), "ok"); } catch (e) { alert(e.message); }
+  loadExtras();
+});
+$("blRemove").onclick = async () => {
+  if (!confirm(t("Remove Bleem from this card's settings? It is taken off the menu disc at the next Update SWIRL."))) return;
+  try { await api("/api/bleem", { root: card.root, remove: true }); } catch (e) {}
+  loadExtras();
+};
 $("cbRemove").onclick = async () => {
   if (!confirm(t("Remove CodeBreaker from this card's settings? It is taken off the menu disc at the next Update SWIRL."))) return;
   try { await api("/api/codebreaker", { root: card.root, remove: true }); } catch (e) {}

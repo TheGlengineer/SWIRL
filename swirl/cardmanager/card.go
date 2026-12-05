@@ -68,7 +68,9 @@ type Card struct {
 	// MenuVariant names a build of openMenu that is not the stock one ("VFB", the Virtual Folder Bundle)
 	MenuVariant string `json:"menuVariant,omitempty"`
 	// MenuImage is the disc image file in 01 (disc.gdi, disc.cdi, ...) and MenuFormat its kind (GDI, CDI, MDS, CCD, ISO)
-	MenuImage  string `json:"menuImage,omitempty"`
+	MenuImage string `json:"menuImage,omitempty"`
+	// MenuBleem: the menu disc in 01 carries a BLEEM.BIN (the owner's, or one kept from a GDMENU card)
+	MenuBleem  bool   `json:"menuBleem,omitempty"`
 	MenuFormat string `json:"menuFormat,omitempty"`
 	SwirlVer   string `json:"swirlVersion"`
 	Label      string `json:"label,omitempty"` // the owner's name for the card (cardlabel.go)
@@ -240,6 +242,8 @@ func scanCard(root string, l *scanLog) (*Card, error) {
 						case "META.DAT":
 							c.HasMeta = true
 							metaIDs = dat(f)
+						case "BLEEM.BIN":
+							c.MenuBleem = true
 						case "VMU.DAT":
 							vmuIDs = dat(f)
 						case "SHOT.DAT":
@@ -1372,6 +1376,9 @@ func addExtras(root string, c *Card, data string, log Logger) error {
 		return err
 	}
 	if err := addCodeBreaker(root, data, log); err != nil {
+		return err
+	}
+	if err := addBleem(root, data, log); err != nil {
 		return err
 	}
 	// menu music: the owner's own, else the SWIRL theme. Music another tool put on the old menu disc is

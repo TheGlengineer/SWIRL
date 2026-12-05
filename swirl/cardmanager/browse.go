@@ -66,7 +66,7 @@ func crumbs(p string) []Crumb {
 	return out
 }
 
-// Browse lists one folder. kind is "games" (default), "music", "dats" or "codebreaker".
+// Browse lists one folder. kind is "games" (default), "music", "dats", "codebreaker" or "bleem".
 func Browse(p, kind string) (*BrowseResult, error) {
 	r := &BrowseResult{Path: p, Drives: listDrives(), Places: places(), Recent: recentFolders(kind)}
 	if p == "" {
@@ -129,7 +129,7 @@ func Browse(p, kind string) (*BrowseResult, error) {
 			if ext == ".dat" {
 				be.Kind = "dat"
 			}
-		case "codebreaker":
+		case "codebreaker", "bleem":
 			if ext == ".bin" {
 				be.Kind, be.Game = "file", true
 			}

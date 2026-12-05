@@ -159,7 +159,7 @@
   "S_SEASON_HOLIDAYS": "Fêtes",
   "S_LOGO_OLD": "Orange (Update SWIRL pour le bleu)",
   "S_LOGO_NONE": "Pas de logo sur la carte",
-  "S_LOGO_ORANGE": "Orange (USA, Japon)",
+  "S_LOGO_ORANGE": "Orange",
   "S_LOGO_BLUE": "Bleu (Europe)",
   "S_LOGO_REGION_BLUE": "Selon la région : bleu",
   "S_LOGO_REGION_ORANGE": "Selon la région : orange",
@@ -230,7 +230,7 @@
   "S_OPTIONS": "Options",
   "S_BACK": "Retour",
   "S_SLOT_ON_SD": "Emplacement %02u sur SD",
-  "S_NO_BLEEM": "BLEEM.BIN n'est pas sur le disque du menu",
+  "S_NO_BLEEM": "Pas de BLEEM.BIN : ajoutez Bleem dans Card Manager",
   "S_NO_LAUNCHER": "Ce lanceur n'est pas sur le disque du menu",
   "S_NO_META": "Pas de description dans META.DAT pour ce titre.",
   "S_LOADING": "CHARGEMENT",
@@ -311,5 +311,13 @@
   "S_SYS_REFRESH": "Fréquence TV",
   "S_REFRESH_60": "60 Hz",
   "S_REFRESH_50": "50 Hz",
-  "S_HINT_REFRESH_50": "Prochain démarrage : 50 Hz. B à l'allumage pour 60 Hz"
+  "S_HINT_REFRESH_50": "Prochain démarrage : 50 Hz. B à l'allumage pour 60 Hz",
+  "S_SYS_HOME": "L'accueil affiche",
+  "S_LOGO_RED": "Rouge",
+  "S_HINT_LOGO_RED": "Le rouge demande Update SWIRL dans Card Manager 2.18",
+  "S_HOME_RECENT_ALL": "Récents, puis tous les jeux",
+  "S_HOME_RECENT": "Joués récemment",
+  "S_HOME_FAVORITES": "Favoris",
+  "S_HINT_HOME_NO_RECENT": "Rien de joué encore : l'accueil affiche tous les jeux",
+  "S_HINT_HOME_NO_FAVS": "Pas encore de favoris : l'accueil affiche tous les jeux"
 }

@@ -86,7 +86,7 @@ typedef struct sw_prefs {
   uint8_t gameid_off; /* 1: no Game ID for a VM2 / VMU Pro at launch (0, on, in older saves) */
   uint8_t swirl_style_set; /* 1 once SWIRL has switched OPENMENU.CFG's style to SWIRL (done once per card) */
   /* added in SWIRL.DAT version 4 (2.15): the prefs block grew from 16 to 20 bytes, see sw_save.h */
-  uint8_t logo;        /* header logo: 0 by the console's region, 1 orange (USA, Japan), 2 blue (Europe) */
+  uint8_t logo;        /* header logo: 0 by the console's region, 1 orange, 2 blue (Europe), 3 red (2.18) */
   uint8_t start;       /* how games start unless set per game: 0 animation and SEGA screen, 1 animation only,
                           2 SEGA screen only, 3 straight to the game (SW_START_*) */
   uint8_t video;       /* video unless set per game: 0 force VGA, 1 the game's default */
@@ -97,16 +97,25 @@ typedef struct sw_prefs {
   uint8_t picture;     /* 0: a built in backdrop; 1..SW_BG_MAX: that picture from BG.DAT is the backdrop */
   uint8_t pic_dim;     /* 0..10 darkening over the picture (4 when the save has no PRF5 block) */
   uint8_t opts5;       /* the fourth byte of the PRF5 block (zero before 2.17.1; a 2.17.0 menu clears it on read):
-                          bit 2 the menu at 50 Hz on a European TV (2.17.1); bits 0-1 are kept for a later
-                          setting */
+                          bit 2 the menu at 50 Hz on a European TV (2.17.1); bits 0-1 what Home shows (2.18,
+                          SW_HOME_*; a 2.17.1 menu keeps them, older ones read Recent then all games) */
 } sw_prefs;
 #define SW_OPT5_PAL50 0x04
+#define SW_OPT5_HOME 0x03
 #define SW_OPT5_KNOWN 0x07 /* bits kept when the file is read; the rest are dropped */
 static inline int sw_prefs_pal50(const sw_prefs *p) { return (p->opts5 & SW_OPT5_PAL50) != 0; }
+/* System > Home shows (2.18): the recently played games then every game (as always), only the recently played,
+   or the favorites. A value no SWIRL knows reads as the first. */
+enum { SW_HOME_RECENT_ALL = 0, SW_HOME_RECENT, SW_HOME_FAVORITES, SW_HOME_COUNT };
+static inline int sw_prefs_home(const sw_prefs *p) {
+  const int h = p->opts5 & SW_OPT5_HOME;
+  return h < SW_HOME_COUNT ? h : SW_HOME_RECENT_ALL;
+}
+static inline void sw_prefs_set_home(sw_prefs *p, int h) { p->opts5 = (uint8_t)((p->opts5 & ~SW_OPT5_HOME) | (h & SW_OPT5_HOME)); }
 #define SW_BG_MAX 8
 #define SW_BACKDROP_COUNT 8 /* cover colour, night, seasonal, tide, spiral, starfield, embers, horizon */
 enum { SW_START_BOTH = 0, SW_START_ANIMATION, SW_START_LICENSE, SW_START_NONE, SW_START_COUNT };
-enum { SW_LOGO_REGION = 0, SW_LOGO_ORANGE, SW_LOGO_BLUE, SW_LOGO_COUNT };
+enum { SW_LOGO_REGION = 0, SW_LOGO_ORANGE, SW_LOGO_BLUE, SW_LOGO_RED /* 2.18, needs a 2.18 logo sheet */, SW_LOGO_COUNT };
 sw_prefs *sw_lib_prefs(void);
 void sw_lib_note_style_set(void); /* SWIRL took the style over: remember it (saved, without touching the other settings) */
 int sw_lib_early_quality(void); /* before the screen is set up: 1 for high */
@@ -136,6 +145,7 @@ int sw_lib_last_played(void);
 /* views: fill out[] with game indices, return count */
 int sw_lib_view_all(int *out, int sort);
 int sw_lib_view_recent(int *out, int max);
+int sw_lib_view_favorites(int *out, int sort); /* the favorites, for Home (2.18) */
 int sw_lib_early_pal50(void); /* after sw_lib_early_quality: the TV refresh setting from SWIRL.DAT (2.17.1) */
 int sw_lib_collections(sw_collection *out, int max);
 int sw_lib_view_collection(int id, int *out, int sort);

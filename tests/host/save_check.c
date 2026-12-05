@@ -81,6 +81,40 @@ static int check(const char *path) {
       return 1;
     }
   }
+  /* Home shows (2.18): bits 0 and 1 of the same byte survive next to the TV refresh bit; the value no SWIRL
+     knows (3) reads as the first choice */
+  {
+    sw_prefs q = p;
+    q.opts5 = 0;
+    sw_prefs_set_home(&q, SW_HOME_FAVORITES);
+    q.opts5 |= SW_OPT5_PAL50;
+    uint8_t o3[4096];
+    const int l3 = sw_save_build(o3, &q, st, n, seq + 3);
+    sw_prefs q3;
+    sw_stat s3[SW_SAVE_MAX_STATS];
+    int n3b = 0, l3b = 0;
+    uint32_t sq3 = 0;
+    if (sw_save_parse(o3, l3, &q3, s3, &n3b, &l3b, &sq3) != 0 || sw_prefs_home(&q3) != SW_HOME_FAVORITES || !sw_prefs_pal50(&q3)) {
+      printf("  the Home shows setting does not survive a write and a read (%02x)\n", q3.opts5);
+      return 1;
+    }
+    sw_prefs_set_home(&q3, SW_HOME_RECENT);
+    if (sw_prefs_home(&q3) != SW_HOME_RECENT || !sw_prefs_pal50(&q3)) {
+      printf("  setting Home shows disturbs the TV refresh bit (%02x)\n", q3.opts5);
+      return 1;
+    }
+    q3.opts5 = 0x03;
+    if (sw_prefs_home(&q3) != SW_HOME_RECENT_ALL) {
+      printf("  an unknown Home shows value must read as Recent, then all games\n");
+      return 1;
+    }
+    q3.logo = SW_LOGO_RED;
+    const int l4 = sw_save_build(o3, &q3, st, n, seq + 4);
+    if (sw_save_parse(o3, l4, &q, s3, &n3b, &l3b, &sq3) != 0 || q.logo != SW_LOGO_RED) {
+      printf("  the red header logo does not survive a write and a read\n");
+      return 1;
+    }
+  }
   if (olen != sw_save_size(n)) {
     printf("  sw_save_size disagrees with sw_save_build\n");
     return 1;

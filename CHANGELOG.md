@@ -3,6 +3,31 @@
 SWIRL (the menu) and SWIRL Card Manager share one version number. Card Manager patch releases (2.11.1)
 may ship without menu changes; the menu then keeps its major.minor version (2.11).
 
+## [2.18.0-preview.1]
+
+Three asks from issue #12: your own Bleem on the menu disc, the red swirl, and a Home that shows only what you played or your favorites. A preview: it goes to the preview channel first.
+
+**Tested on:** Flycast with the 2.18 menu: Header logo Red on a sheet written by this Card Manager, and on a sheet from 2.17 (Red is skipped with a note); Home shows Favorites with two favorites, kept over a restart, and back to all games when the last favorite is removed; with nothing played or no favorites, Home shows all games and says why. The Go suite with the new Bleem check (the file refused when it is not Bleem or too short for the menu to start, on the menu disc after Update SWIRL, kept at the next update, gone after Remove) and the logo sheet check; the host checks with the two Home bits next to the TV refresh bit; the window driven headless through the Bleem panel. Not on a console yet, and no PlayStation disc was started through a real BLEEM.BIN: the launch code is unchanged from 2.17.
+
+**What to test:** (1) Card Manager > Art and info > Bleem: add your BLEEM.BIN, Update SWIRL, then start a PlayStation disc on the Dreamcast; (2) System > Header logo: Red (after Update SWIRL from this Card Manager); (3) System > Home shows: Recently played and Favorites, also with none yet; (4) everything else as in 2.17.1.
+
+### Menu
+
+- **System > Home shows**: Recent, then all games (as before), Recently played (only the ten you played last), or Favorites. Until you have played a game or marked a favorite, Home shows all games and a note says so. Marking or unmarking a favorite on a Favorites Home updates it at once. ([System](docs/USING_SWIRL.md#system))
+- **Header logo: Red**, the swirl of the American console, next to Orange and Blue. It needs the logo sheet this Card Manager writes at Update SWIRL; on an older card the row skips Red and says why. "Orange (USA, Japan)" is now just "Orange".
+- A PlayStation disc with no Bleem on the menu disc now says where to add it: "No BLEEM.BIN: add Bleem in Card Manager".
+- The Home choice lives in two bits of the PRF5 block's fourth byte, next to TV refresh. A 2.17.1 menu keeps them; an older one shows Recent, then all games.
+
+### Card Manager
+
+- **Art and info > Bleem**: pick your own Bleemcast `BLEEM.BIN` once, the way CodeBreaker's `PELICAN.BIN` is picked. SWIRL can't include Bleem. Card Manager refuses a file that is not Bleem or that the menu could not start, keeps yours in the card's SWIRL folder and puts it on the menu disc at every Update SWIRL. **Remove Bleem** takes it off at the next update, also one kept from a GDMENU card. The panel says how many PlayStation discs the card has. ([Card Manager](docs/CARD_MANAGER.md))
+- The header logo sheet has a third band, the red logo, and a mark the menu reads to know it is there.
+- Adding or removing Bleem counts as a change waiting on the Update SWIRL button. 17 new window strings in five languages.
+
+### Known limits
+
+- The known limits of [2.17.1](#2171) still apply.
+
 ## [2.17.1]
 
 Card Manager shows what it is doing while it reads a card, and European consoles get a 50 Hz menu. This release is 2.17.1-preview.2 as it stood on the preview channel for a month with no reports against it, plus this entry; the two preview entries below say what changed and how it was tested. In short: the SD card page shows a progress bar, the folder being read and a log line per folder; a disc that cannot be read in 30 seconds is skipped with a warning instead of holding the whole card; a scan that fails shows its log with **Copy scan report** and **Save scan report**; and on a European Dreamcast with a TV cable, System > TV refresh offers 50 Hz for TVs that show the 60 Hz menu with washed out colour.

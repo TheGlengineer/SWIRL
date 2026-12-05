@@ -56,7 +56,30 @@ func TestHeaderLogoSheet(t *testing.T) {
 	if orange < 80 || blue != orange || text < 1000 {
 		t.Fatalf("orange %d blue %d text %d", orange, blue, text)
 	}
-	// outside the two logos the sheet is the plate colour
+	// the red band (2.18): the swirl red, text and plate untouched, and the mark in the last texel
+	red := 0
+	for y := 0; y < hdrLogoH; y++ {
+		for x := 0; x < hdrLogoW; x++ {
+			o := orig.NRGBAAt(hdrLogoSrcX+x, hdrLogoSrcY+y)
+			r := img.NRGBAAt(x, 2*hdrLogoBand+y)
+			_, s, v := rgbToHSV(o)
+			if s > 0.18 && v > 0.15 {
+				if h, _, _ := rgbToHSV(r); !(h > 0.95 || h < 0.03) || r.R <= r.G || r.R <= r.B {
+					t.Fatalf("swirl pixel not red at %d,%d: %v", x, y, r)
+				}
+				red++
+			} else if !near(r, o) {
+				t.Fatalf("text or plate changed in the red band at %d,%d: %v vs %v", x, y, r, o)
+			}
+		}
+	}
+	if red != orange {
+		t.Fatalf("red %d orange %d", red, orange)
+	}
+	if sheet[len(sheet)-2] != 0xFD || sheet[len(sheet)-1] != 0xFF {
+		t.Fatalf("no red band mark: % x", sheet[len(sheet)-2:])
+	}
+	// outside the logos the sheet is the plate colour
 	if c := img.NRGBAAt(120, 100); c.R < 240 || c.G < 240 || c.B < 240 {
 		t.Fatalf("stray colour outside the logos: %v", c)
 	}

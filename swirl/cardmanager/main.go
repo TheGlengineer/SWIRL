@@ -31,7 +31,7 @@ var webFS embed.FS
 //go:embed assets/whatsnew.txt
 var whatsNew embed.FS
 
-const version = "2.17.1"
+const version = "2.18.0-preview.1"
 
 // lastScan keeps the most recent scan of each card root for /api/pending (root -> *Card)
 var lastScan sync.Map
@@ -869,6 +869,47 @@ func serve() {
 			}
 		}
 		writeJSON(w, GetCodeBreakerInfo(root))
+	}))
+	mux.HandleFunc("/api/bleem", guard(func(w http.ResponseWriter, r *http.Request) {
+		root := r.URL.Query().Get("root")
+		if r.Method == http.MethodPost {
+			var req struct {
+				Root, File string
+				Remove     bool
+			}
+			if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+				fail(w, err)
+				return
+			}
+			root = req.Root
+			unlock := lockOrFail(w, root, "Bleem")
+			if unlock == nil {
+				return
+			}
+			l := &logBuf{lines: []string{}}
+			var err error
+			if req.Remove {
+				err = RemoveBleem(root)
+			} else {
+				err = SetBleem(root, req.File, l.log)
+			}
+			unlock()
+			if err != nil {
+				fail(w, err)
+				return
+			}
+		}
+		bi := GetBleemInfo(root)
+		if v, ok := lastScan.Load(root); ok {
+			c := v.(*Card)
+			for _, g := range c.Games {
+				if g.Type == "psx" {
+					bi.Games++
+				}
+			}
+			bi.OnDisc = c.MenuBleem && !fileExists(bleemNone(root))
+		}
+		writeJSON(w, bi)
 	}))
 	mux.HandleFunc("/api/shots/game", guard(func(w http.ResponseWriter, r *http.Request) {
 		var req struct {

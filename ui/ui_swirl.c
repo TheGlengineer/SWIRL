@@ -86,6 +86,7 @@ static float tab_anim = 1.f;
 static int home_list[MAX_LIST];
 static int home_len;
 static int home_recent_len;
+static int home_kind; /* what the list holds now: SW_HOME_*, or Recent then all games when the choice had no games */
 static int home_sel;
 static float home_scroll; /* animated index of the leftmost carousel slot */
 
@@ -197,10 +198,11 @@ static uint8_t *shot_buf;
 static image img_logo_src;
 static int have_logo;
 /* where the logo sits inside img_logo_src: the crop of openMenu's theme picture (cards written before 2.15), or
-   a band of Card Manager's HDRLOGO.PVR sheet (row 0 the orange USA and Japan logo, row 32 the blue European one),
-   chosen by the console's own region (F1) */
+   a band of Card Manager's HDRLOGO.PVR sheet (row 0 the orange logo, row 32 the blue European one, row 64 the
+   red one on a 2.18 sheet), chosen by the console's own region (F1) */
 static int logo_x, logo_y;
-static int logo_sheet; /* 1 when the logo comes from HDRLOGO.PVR, which holds both colours */
+static int logo_sheet; /* 1 when the logo comes from HDRLOGO.PVR, which holds the colours */
+static int logo_red;   /* 1 when that sheet has the red band (written by Card Manager 2.18 on) */
 
 /* the band of the logo sheet to show: the setting, or the console's region when it says By region */
 static int logo_band(void) {
@@ -208,6 +210,7 @@ static int logo_band(void) {
   const int choice = sw_lib_prefs()->logo;
   if (choice == SW_LOGO_ORANGE) return 0;
   if (choice == SW_LOGO_BLUE) return 32;
+  if (choice == SW_LOGO_RED && logo_red) return 64;
   return logo_y;
 }
 
@@ -458,6 +461,18 @@ static void rumble(void) {
 /* ---------- building lists ---------- */
 static void build_home(void) {
   static int tmp[MAX_LIST];
+  /* System > Home shows (2.18): only the recently played games, or the favorites. With none of those yet, Home
+     shows what it always did, so it is never empty on a card with games. */
+  home_kind = sw_prefs_home(sw_lib_prefs());
+  if (home_kind == SW_HOME_RECENT) {
+    home_len = home_recent_len = sw_lib_view_recent(home_list, 10);
+    if (home_len > 0) { if (home_sel >= home_len) home_sel = home_len - 1; return; }
+  } else if (home_kind == SW_HOME_FAVORITES) {
+    home_recent_len = 0;
+    home_len = sw_lib_view_favorites(home_list, SW_SORT_NAME);
+    if (home_len > 0) { if (home_sel >= home_len) home_sel = home_len - 1; return; }
+  }
+  home_kind = SW_HOME_RECENT_ALL;
   home_recent_len = sw_lib_view_recent(home_list, 10);
   int n = sw_lib_view_all(tmp, SW_SORT_NAME);
   home_len = home_recent_len;
@@ -713,10 +728,12 @@ static void draw_home(float slide) {
   }
 
   /* carousel */
-  const char *row = home_sel < home_recent_len ? T(S_RECENTLY_PLAYED) : T(S_ALL_GAMES);
+  const char *row = home_kind == SW_HOME_FAVORITES ? T(S_COL_FAVORITES) : (home_sel < home_recent_len ? T(S_RECENTLY_PLAYED) : T(S_ALL_GAMES));
   float lw = sw_text(SWF_UI, 32, 318, 14, C_TEXT, row);
   char cnt[32];
-  if (home_sel < home_recent_len)
+  if (home_kind != SW_HOME_RECENT_ALL)
+    snprintf(cnt, sizeof(cnt), T(S_N_GAMES), home_len);
+  else if (home_sel < home_recent_len)
     snprintf(cnt, sizeof(cnt), T(S_THEN_ALL_GAMES), sw_lib_count());
   else
     snprintf(cnt, sizeof(cnt), T(S_N_GAMES), sw_lib_count());
@@ -896,7 +913,7 @@ static void draw_collections(float slide) {
 /* ---------- SYSTEM ---------- */
 enum {
   SYS_STYLE = 0, SYS_ACCENT, SYS_BACKDROP, SYS_MOTION, SYS_PIC_DIM, SYS_LOGO, SYS_QUALITY, SYS_REFRESH, SYS_MUSIC, SYS_MUSIC_VOL,
-  SYS_SFX, SYS_SFX_VOL, SYS_RESUME, SYS_CLOCK, SYS_LANGUAGE, SYS_RUMBLE, SYS_START, SYS_VIDEO, SYS_BEEP, SYS_GAMEID, SYS_ATTRACT,
+  SYS_SFX, SYS_SFX_VOL, SYS_RESUME, SYS_HOME, SYS_CLOCK, SYS_LANGUAGE, SYS_RUMBLE, SYS_START, SYS_VIDEO, SYS_BEEP, SYS_GAMEID, SYS_ATTRACT,
   SYS_SAVER_STYLE, SYS_SAVER_TIME, SYS_SAVER_TEST, SYS_VMU, SYS_SAVE, SYS_PADTEST, SYS_BIOS, SYS_DIAG, SYS_COUNT
 };
 #define SYS_ROWS 9
@@ -966,11 +983,10 @@ static const char *sys_value(int i, char *buf, int len) {
     case SYS_PIC_DIM: snprintf(buf, len, T(S_N_OF_10), p->pic_dim); return buf;
     case SYS_LOGO:
       if (!logo_sheet) return have_logo ? T(S_LOGO_OLD) : T(S_LOGO_NONE);
-      switch (p->logo) {
-        case SW_LOGO_ORANGE: return T(S_LOGO_ORANGE);
-        case SW_LOGO_BLUE: return T(S_LOGO_BLUE);
-        default: return logo_y ? T(S_LOGO_REGION_BLUE) : T(S_LOGO_REGION_ORANGE);
-      }
+      if (p->logo == SW_LOGO_ORANGE) return T(S_LOGO_ORANGE);
+      if (p->logo == SW_LOGO_BLUE) return T(S_LOGO_BLUE);
+      if (p->logo == SW_LOGO_RED && logo_red) return T(S_LOGO_RED); /* a sheet from before 2.18 has no red band */
+      return logo_y ? T(S_LOGO_REGION_BLUE) : T(S_LOGO_REGION_ORANGE);
     case SYS_QUALITY: return p->quality ? T(S_QUALITY_STANDARD) : T(S_QUALITY_HIGH);
     case SYS_REFRESH: return sw_prefs_pal50(p) ? T(S_REFRESH_50) : T(S_REFRESH_60);
     case SYS_MUSIC: return !sw_audio_has_music() ? T(S_NO_MUSIC) : (p->music ? T(S_ON) : T(S_OFF));
@@ -978,6 +994,10 @@ static const char *sys_value(int i, char *buf, int len) {
     case SYS_SFX: return p->sfx ? T(S_ON) : T(S_OFF);
     case SYS_SFX_VOL: snprintf(buf, len, T(S_N_OF_10), p->sfx_vol); return buf;
     case SYS_RESUME: return p->resume ? T(S_RESUME_LAST) : T(S_RESUME_HOME);
+    case SYS_HOME: {
+      static const int names[SW_HOME_COUNT] = {S_HOME_RECENT_ALL, S_HOME_RECENT, S_HOME_FAVORITES};
+      return T(names[sw_prefs_home(p)]);
+    }
     case SYS_CLOCK: return p->clock24 ? T(S_CLOCK_24) : T(S_CLOCK_12);
     case SYS_LANGUAGE:
       if (p->lang == SW_LANG_AUTO) {
@@ -1009,7 +1029,7 @@ static const char *sys_value(int i, char *buf, int len) {
 
 static const int sys_names[SYS_COUNT] = {S_SYS_STYLE, S_SYS_ACCENT, S_SYS_BACKDROP, S_SYS_MOTION, S_SYS_PIC_DIM,
                                            S_SYS_LOGO, S_SYS_QUALITY, S_SYS_REFRESH, S_SYS_MUSIC, S_SYS_MUSIC_VOL,
-                                           S_SYS_SFX, S_SYS_SFX_VOL, S_SYS_RESUME, S_SYS_CLOCK, S_SYS_LANGUAGE,
+                                           S_SYS_SFX, S_SYS_SFX_VOL, S_SYS_RESUME, S_SYS_HOME, S_SYS_CLOCK, S_SYS_LANGUAGE,
                                            S_SYS_RUMBLE, S_SYS_START, S_SYS_VIDEO, S_SYS_BEEP, S_SYS_GAMEID, S_SYS_ATTRACT, S_SYS_SAVER_STYLE,
                                            S_SYS_SAVER_TIME, S_SYS_SAVER_TEST, S_SYS_VMU,
                                            S_SYS_SAVE, S_SYS_PADTEST, S_SYS_BIOS, S_SYS_DIAG};
@@ -1914,6 +1934,7 @@ static void toggle_fav(const sw_game *g) {
   sw_audio_sfx(SW_SFX_FAV);
   show_toast(sw_lib_is_fav(g) ? T(S_ADDED_FAV) : T(S_REMOVED_FAV));
   save_countdown = 180;
+  if (sw_prefs_home(sw_lib_prefs()) == SW_HOME_FAVORITES) build_home(); /* Home is the favorites: keep it in step */
 }
 
 static void play_game(int game_idx, int ret_mode) {
@@ -2085,6 +2106,10 @@ static void input_tabs(unsigned int btn, int pressed) {
           case SYS_LOGO:
             if (!logo_sheet) { show_toast(have_logo ? T(S_HINT_LOGO_UPDATE) : T(S_HINT_LOGO_NONE)); changed_pref = 0; break; }
             p->logo = (uint8_t)((p->logo + d + SW_LOGO_COUNT) % SW_LOGO_COUNT);
+            if (p->logo == SW_LOGO_RED && !logo_red) { /* no red band on this card's sheet: skip it, and say why */
+              p->logo = (uint8_t)((p->logo + d + SW_LOGO_COUNT) % SW_LOGO_COUNT);
+              show_toast(T(S_HINT_LOGO_RED));
+            }
             break;
           case SYS_QUALITY:
             p->quality = !p->quality;
@@ -2098,6 +2123,12 @@ static void input_tabs(unsigned int btn, int pressed) {
           case SYS_SFX: p->sfx = !p->sfx; break;
           case SYS_SFX_VOL: p->sfx_vol = (uint8_t)((p->sfx_vol + d + 11) % 11); break;
           case SYS_RESUME: p->resume = !p->resume; break;
+          case SYS_HOME:
+            sw_prefs_set_home(p, (sw_prefs_home(p) + d + SW_HOME_COUNT) % SW_HOME_COUNT);
+            home_sel = 0;
+            build_home();
+            if (home_kind != sw_prefs_home(p)) show_toast(sw_prefs_home(p) == SW_HOME_FAVORITES ? T(S_HINT_HOME_NO_FAVS) : T(S_HINT_HOME_NO_RECENT));
+            break;
           case SYS_REFRESH:
             p->opts5 ^= SW_OPT5_PAL50;
             show_toast(sw_prefs_pal50(p) ? T(S_HINT_REFRESH_50) : T(S_HINT_NEXT_START));
@@ -2241,7 +2272,12 @@ FUNCTION(UI_NAME, init) {
   /* Card Manager's 32 KB logo sheet first (2.15 cards): a European console takes the blue band, any other the
      orange one. Without it, the 512 KB theme picture the logo was always cut from. */
   file_t lf = fs_open("/cd/HDRLOGO.PVR", O_RDONLY);
+  logo_red = 0;
   if (lf != FILEHND_INVALID) {
+    /* the sheet's last texel (the far corner, never drawn) says which sheet this is: white on the two band
+       sheet of 2.15 to 2.17, 0xFFFD on the three band sheet with the red logo */
+    uint8_t mark[2] = {0xFF, 0xFF};
+    if (fs_seek(lf, -2, SEEK_END) >= 0 && fs_read(lf, mark, 2) == 2) logo_red = mark[0] == 0xFD && mark[1] == 0xFF;
     fs_close(lf);
     t = texman_create();
     draw_load_texture_buffer("HDRLOGO.PVR", &img_logo_src, texman_get_tex_data(t));
@@ -2251,7 +2287,8 @@ FUNCTION(UI_NAME, init) {
       logo_x = 0;
       logo_y = flashrom_get_region() == FLASHROM_REGION_EUROPE ? 32 : 0;
       logo_sheet = 1;
-      sw_trace("header logo: HDRLOGO.PVR, %s by region (System > Header logo can change it)", logo_y ? "blue (Europe)" : "orange");
+      if (img_logo_src.height < 128) logo_red = 0;
+      sw_trace("header logo: HDRLOGO.PVR, %s by region, %s (System > Header logo can change it)", logo_y ? "blue (Europe)" : "orange", logo_red ? "with red" : "no red band");
     }
   }
   if (!have_logo && (lf = fs_open("/cd/THEME/NTSC_U/BG_U_L.PVR", O_RDONLY)) != FILEHND_INVALID) {

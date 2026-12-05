@@ -1174,6 +1174,8 @@ int sw_lib_view_collection(int id, int *out, int sort) {
   return finish(out, n, sort);
 }
 
+int sw_lib_view_favorites(int *out, int sort) { return sw_lib_view_collection(COL_FAV, out, sort); }
+
 void sw_lib_disc_list(const sw_game *g, const gd_item **out, int *count, int max) {
   int n = 0;
   int slots = list_slot_count();

@@ -159,7 +159,7 @@
   "S_SEASON_HOLIDAYS": "Feste",
   "S_LOGO_OLD": "Arancione (Update SWIRL per il blu)",
   "S_LOGO_NONE": "Nessun logo sulla scheda",
-  "S_LOGO_ORANGE": "Arancione (USA, Giappone)",
+  "S_LOGO_ORANGE": "Arancione",
   "S_LOGO_BLUE": "Blu (Europa)",
   "S_LOGO_REGION_BLUE": "Per regione: blu",
   "S_LOGO_REGION_ORANGE": "Per regione: arancione",
@@ -230,7 +230,7 @@
   "S_OPTIONS": "Opzioni",
   "S_BACK": "Indietro",
   "S_SLOT_ON_SD": "Slot %02u su SD",
-  "S_NO_BLEEM": "BLEEM.BIN non è sul disco del menu",
+  "S_NO_BLEEM": "Manca BLEEM.BIN: aggiungi Bleem in Card Manager",
   "S_NO_LAUNCHER": "Quel launcher non è sul disco del menu",
   "S_NO_META": "Nessuna descrizione in META.DAT per questo titolo.",
   "S_LOADING": "CARICAMENTO",
@@ -311,5 +311,13 @@
   "S_SYS_REFRESH": "Frequenza TV",
   "S_REFRESH_60": "60 Hz",
   "S_REFRESH_50": "50 Hz",
-  "S_HINT_REFRESH_50": "Prossimo avvio: 50 Hz. Tieni B all'accensione per 60 Hz"
+  "S_HINT_REFRESH_50": "Prossimo avvio: 50 Hz. Tieni B all'accensione per 60 Hz",
+  "S_SYS_HOME": "Home mostra",
+  "S_LOGO_RED": "Rosso",
+  "S_HINT_LOGO_RED": "Il rosso richiede Update SWIRL in Card Manager 2.18",
+  "S_HOME_RECENT_ALL": "Recenti, poi tutti i giochi",
+  "S_HOME_RECENT": "Giocati di recente",
+  "S_HOME_FAVORITES": "Preferiti",
+  "S_HINT_HOME_NO_RECENT": "Ancora nessun gioco avviato: Home mostra tutti i giochi",
+  "S_HINT_HOME_NO_FAVS": "Ancora nessun preferito: Home mostra tutti i giochi"
 }

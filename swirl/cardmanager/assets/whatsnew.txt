@@ -1,3 +1,8 @@
+# What's new in 2.18
+- Your own Bleem. Art and info > Bleem takes your BLEEM.BIN and puts it on the menu disc, for the PlayStation discs on your card.
+- Home shows what you choose. System > Home shows on the Dreamcast: recent then all games, only recently played, or your favorites.
+- The red swirl. System > Header logo has Red next to Orange and Blue, after an Update SWIRL.
+
 # What's new in 2.17.1
 - Reading a card shows its progress. The folder it is on, a line per folder with the time it took, and a disc that cannot be read in 30 seconds is skipped with a warning instead of holding the card.
 - A scan that fails explains itself. Its log appears with Copy scan report and Save scan report, and Report a problem keeps the last scan's log.

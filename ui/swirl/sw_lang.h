@@ -138,6 +138,7 @@
   X(S_SYS_SFX, "Navigation sounds") \
   X(S_SYS_SFX_VOL, "Sound volume") \
   X(S_SYS_RESUME, "Start on") \
+  X(S_SYS_HOME, "Home shows") \
   X(S_SYS_REFRESH, "TV refresh") \
   X(S_SYS_CLOCK, "Clock") \
   X(S_SYS_RUMBLE, "Rumble on launch") \
@@ -187,8 +188,10 @@
   X(S_SEASON_HOLIDAYS, "Holidays") \
   X(S_LOGO_OLD, "Orange (Update SWIRL for blue)") \
   X(S_LOGO_NONE, "No logo on card") \
-  X(S_LOGO_ORANGE, "Orange (USA, Japan)") \
+  X(S_LOGO_ORANGE, "Orange") \
   X(S_LOGO_BLUE, "Blue (Europe)") \
+  X(S_LOGO_RED, "Red") \
+  X(S_HINT_LOGO_RED, "Red needs Update SWIRL in Card Manager 2.18") \
   X(S_LOGO_REGION_BLUE, "By region: blue") \
   X(S_LOGO_REGION_ORANGE, "By region: orange") \
   X(S_QUALITY_STANDARD, "Standard") \
@@ -199,6 +202,11 @@
   X(S_N_OF_10, "%d / 10") \
   X(S_RESUME_LAST, "Last played game") \
   X(S_RESUME_HOME, "Home") \
+  X(S_HOME_RECENT_ALL, "Recent, then all games") \
+  X(S_HOME_RECENT, "Recently played") \
+  X(S_HOME_FAVORITES, "Favorites") \
+  X(S_HINT_HOME_NO_RECENT, "Nothing played yet: Home shows all games until then") \
+  X(S_HINT_HOME_NO_FAVS, "No favorites yet: Home shows all games until then") \
   X(S_CLOCK_24, "24 hour") \
   X(S_CLOCK_12, "12 hour") \
   X(S_BOOT_NONE, "Straight to the game") \
@@ -264,7 +272,7 @@
   X(S_OPTIONS, "Options") \
   X(S_BACK, "Back") \
   X(S_SLOT_ON_SD, "Slot %02u on SD") \
-  X(S_NO_BLEEM, "BLEEM.BIN is not on the menu disc") \
+  X(S_NO_BLEEM, "No BLEEM.BIN: add Bleem in Card Manager") \
   X(S_NO_LAUNCHER, "That launcher is not on the menu disc") \
   X(S_NO_META, "No description in META.DAT for this title.") \
   /* launch and resume */ \

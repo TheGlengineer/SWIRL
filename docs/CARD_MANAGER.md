@@ -106,6 +106,8 @@ under Card Manager's data folder (**About > Copy details** shows the path).
 - **Import DAT files**: brings in `BOX.DAT`, `ICON.DAT` and `META.DAT` from a GDMENUCardManager or openMenu setup.
 - **VMU screens from the games**: boots each game for a few seconds in a hidden emulator and keeps the picture it draws on the VMU. About 10 seconds per game.
 - **CodeBreaker**: pick your own CodeBreaker `PELICAN.BIN` once (a `CHEATS` folder or `FCDCHEATS.BIN` next to it is added too). **Update SWIRL** puts it on the menu disc, and SWIRL's launch options then offer **Play with CodeBreaker cheats**. SWIRL can't include CodeBreaker itself.
+- **Bleem**: pick your own Bleemcast `BLEEM.BIN` once, for the PlayStation discs on the card. **Update SWIRL** puts it on the
+  menu disc; **Remove Bleem** takes it off at the next update, also one kept from a GDMENU card.
 
 Your own edits from a game's Edit window always win over downloaded art.
 
@@ -243,7 +245,7 @@ Manager's data folder. The format of the report is in [DIAGNOSTICS.md](DIAGNOSTI
 
 Taking over a card keeps what the old menu knew. Names, regions, VGA flags and dates in its `OPENMENU.INI` that
 differ from the disc become SWIRL edits; keys SWIRL does not use are kept in `SWIRL/legacy_ini.json` and written
-back. `BLEEM.BIN` comes along from a GDMENU disc. From the Virtual Folder Bundle, its virtual folders become
+back. `BLEEM.BIN` comes along from a GDMENU disc (or add your own under **Art and info > Bleem**). From the Virtual Folder Bundle, its virtual folders become
 SWIRL collections once (`SWIRL/vfb-folders-imported.txt` marks that; delete it to do it again), `type.txt` and
 `disc.txt` are carried, and `DISCDB.JSON` is kept in step with the folders when games are added, removed or
 renumbered. A database that cannot be read is set aside in `SWIRL_BACKUP` with a note.
