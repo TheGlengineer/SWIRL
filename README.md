@@ -1,5 +1,11 @@
 More updates still coming! Apologies all for the delays, my full time job has been taking precedent for the last month or so but the backlog is very much so still active. (12/01/26)
 
+> [!TIP]
+> **The 2.18 beta is out and I need testers.** Your own Bleem, the red swirl, a Home you can sort and move through
+> faster, and start settings from the PC. It is proven in the emulator, not yet on a console. The
+> [release notes](https://github.com/TheGlengineer/SWIRL/releases/tag/v2.18.0-beta.1) list exactly what needs
+> checking and on which hardware. In Card Manager, click **Try the preview** on the green bar.
+
 > [!NOTE]
 > **2.17.0** was tested on my own Dreamcast: a Retro PSU, GDEMU firmware 5.20.5, a stock Sega VMU and a VMU Pro, a
 > VGA cable to a monitor, and a 64 GB card that came from the openMenu Virtual Folder Bundle with 52 discs. Everything else was
@@ -229,8 +235,8 @@ cp ../build/gdemu/1ST_READ.BIN assets/1ST_READ.BIN
 go test ./...
 GOOS=windows GOARCH=amd64 go build -ldflags "-H windowsgui -s -w" -o SWIRL-Card-Manager.exe .
 GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -o SWIRL-Card-Manager .
-linux/make_appimage.sh 2.14.1       # on Linux: builds the .AppImage (needs appimagetool)
-macos/make_app.sh 2.14.1            # on a Mac: builds SWIRL Card Manager.app and the .dmg
+linux/make_appimage.sh <version>    # on Linux: builds the .AppImage (needs appimagetool)
+macos/make_app.sh <version>         # on a Mac: builds SWIRL Card Manager.app and the .dmg
 ```
 
 The Card Manager builds on its own too: a current menu build is already in `swirl/cardmanager/assets`, and

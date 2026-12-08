@@ -3,6 +3,43 @@
 SWIRL (the menu) and SWIRL Card Manager share one version number. Card Manager patch releases (2.11.1)
 may ship without menu changes; the menu then keeps its major.minor version (2.11).
 
+## [2.18.0-beta.1]
+
+The 2.18 beta, and a request for help. Everything below was built and proven in the emulator and the automated tests. None of it has run on a real Dreamcast yet, and some of it cannot be proven any other way: the emulator starts any game whatever the menu asks for. So this goes to the preview channel first, and 2.18.0 follows when the list under **What I need checked** has answers.
+
+**What is in it:** your own Bleem on the menu disc; the red swirl and the logo without its white box; a Home that shows what you choose, goes round at both ends, skips five games and takes the Library's sorts; a game's Start with and Video set from the PC; VMU blocks as a range; Remove CodeBreaker taking it off the disc; a short [FAQ](docs/FAQ.md). The two preview entries below have every detail. This beta is preview 2 unchanged, plus this entry.
+
+**How to get it:** Card Manager shows a green bar when a preview is up: click **Try the preview**, then **Update SWIRL** for your card. If you see no bar, tick **Tell me about preview versions** in **About**. Or download Card Manager from this release. Your games are not touched and the menu you had is kept on the card. To go back: **About > Back to the released version**, then **Update SWIRL**.
+
+**Tested on:** Flycast with the 2.18 menu and the automated suites, as listed under previews 1 and 2. Not on a console. No game was started with settings from the PC, and no PlayStation disc was started through a real BLEEM.BIN.
+
+### What I need checked
+
+On any Dreamcast with a GDEMU, after Update SWIRL from this Card Manager:
+
+1. **Start settings from the PC** (the one that matters most). In Card Manager open a game's Edit window, set **Start with** and **Video**, Update SWIRL. On the Dreamcast the game's Options should show your choice marked custom, and the game should start that way. Try one game set to Straight to the game and one set to Game default video.
+2. **Bleem.** Art and info > Bleem, add your own BLEEM.BIN, Update SWIRL, start a PlayStation disc.
+3. **Home.** Left at the first game and Right at the last go round. System > Home up / down: Skip 5 games. System > Home order: each of the five sorts. System > Home shows: Recently played and Favorites, after you have played and marked a few.
+4. **The logo.** System > Header logo: Red. System > Logo background: None. Is the lettering easy to read on your screen, a CRT most of all?
+5. **VMU blocks.** Type `10-38` in a game's Edit window; the game page should say "Needs 10 to 38 VMU blocks".
+6. **CodeBreaker.** Art and info > Remove CodeBreaker, Update SWIRL: the option is greyed on the Dreamcast again.
+7. **Nothing lost.** Your favorites, play history and settings from 2.17.1 are all there after the update, and still there if you go back.
+
+On hardware I do not have:
+
+- **A European console on a TV cable**: does System > TV refresh at 50 Hz fix washed out colour (from 2.17.1, still unconfirmed), and do the new System rows behave at both settings?
+- **A VM2 or a VMU Pro**: settings and favorites kept across a game and an in game reset.
+- **A clone GDEMU, or a card with 1000 games or more**: Home order and Skip 5 on a long row.
+- **A 15 kHz CRT**: the red logo and the logo without its box.
+- **Card Manager on a Mac or on Linux** (both still betas): the Edit window's new boxes and the Bleem panel.
+- **German, French, Spanish, Italian, Portuguese**: the 50 new lines of text, read by someone who speaks the language.
+
+**How to tell me:** an [issue](https://github.com/TheGlengineer/SWIRL/issues) or a [discussion](https://github.com/TheGlengineer/SWIRL/discussions), with the item number from the list, what you saw, and your setup: console region, video cable and display, GDEMU (original or clone, firmware), memory card, and which menu the card had before. "Item 3 works on a PAL console over RGB" is as useful as a bug. If something goes wrong, **Report a problem** in Card Manager turns the QR code from the Dreamcast, or a scan that failed, into text you can paste.
+
+### Known limits
+
+- The known limits of [2.17.1](#2171) still apply, and the list under preview 2 says what was left out of 2.18 and why.
+
 ## [2.18.0-preview.2]
 
 The rest of what people asked for in the launch thread that can be built without new hardware, on top of preview 1 (which was never published): a Home you can move through faster and put in the order you like, the logo without its white box, a game's start settings from the PC, and VMU blocks as a range.
