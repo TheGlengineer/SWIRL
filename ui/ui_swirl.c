@@ -1171,9 +1171,11 @@ static void draw_detail(float slide) {
   sw_image_uv(sw_vmu_preview(), 35 + ox, 279, 144, 96, 0.f, 0.f, 48.f / 64.f, 1.f, 0xFF1D2A1B, 0xFF1D2A1B, 0xFF1D2A1B, 0xFF1D2A1B);
   if (g->meta && g->meta->vmu_blocks) {
     char b[32];
-    /* padding0 holds the most blocks the game can take when it keeps several save files (2.18, Card Manager) */
-    if (g->meta->padding0 > g->meta->vmu_blocks)
-      snprintf(b, sizeof(b), T(S_NEEDS_BLOCKS_RANGE), g->meta->vmu_blocks, g->meta->padding0);
+    /* the most blocks the game can take when it keeps several save files comes from LAUNCH.DAT (Card Manager),
+       never from the META record's spare byte, which holds stray values in the community database */
+    const int vmax = sw_lib_vmu_max(g);
+    if (vmax > g->meta->vmu_blocks)
+      snprintf(b, sizeof(b), T(S_NEEDS_BLOCKS_RANGE), g->meta->vmu_blocks, vmax);
     else
       snprintf(b, sizeof(b), g->meta->vmu_blocks == 1 ? T(S_NEEDS_ONE_BLOCK) : T(S_NEEDS_BLOCKS), g->meta->vmu_blocks);
     sw_text(SWF_SMALL, 32 + ox, 386, 12, C_DIM, b);

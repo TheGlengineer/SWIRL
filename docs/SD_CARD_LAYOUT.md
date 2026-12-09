@@ -46,7 +46,7 @@ Folder `01` is a small GD-ROM image that GDEMU boots first. Inside it:
 | `LOGO.VMU` | Your own VMU logo | Optional, added by SWIRL |
 | `THEME/` | openMenu themes. SWIRL takes the Sega Dreamcast logo for its header from `THEME/NTSC_U/BG_U_L.PVR`; Card Manager adds that one file from openMenu's release when it is missing | Optional |
 | `PELICAN.BIN` | CodeBreaker, for the "Play with CodeBreaker cheats" option. Added from Card Manager's Art and info page | Optional |
-| `LAUNCH.DAT` | The Start with and Video chosen for games in Card Manager's Edit window, one byte per slot (2.18). Without it every game starts as System says | Optional, added by SWIRL |
+| `LAUNCH.DAT` | The Start with and Video chosen for games in Card Manager's Edit window, one byte per slot, and the top of a VMU block range typed there, one more byte per slot (2.18). Without it every game starts as System says | Optional, added by SWIRL |
 | `HDRLOGO.PVR`, `HDRLOGOA.PVR` | The header logo in orange, blue and red (2.15, red from 2.18), and the same without its white ground (2.18) | Optional, added by SWIRL |
 | `BLEEM.BIN` | Bleem, for PlayStation discs. Added from Card Manager's Art and info page, or kept from a GDMENU disc | Optional |
 | `GDEMUNFO.TXT` | Notes which tool made the disc | Optional |

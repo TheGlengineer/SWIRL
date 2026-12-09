@@ -3,7 +3,7 @@ More updates still coming! Apologies all for the delays, my full time job has be
 > [!TIP]
 > **The 2.18 beta is out and I need testers.** Your own Bleem, the red swirl, a Home you can sort and move through
 > faster, and start settings from the PC. It is proven in the emulator, not yet on a console. The
-> [release notes](https://github.com/TheGlengineer/SWIRL/releases/tag/v2.18.0-beta.1) list exactly what needs
+> [release notes](https://github.com/TheGlengineer/SWIRL/releases) list exactly what needs
 > checking and on which hardware. In Card Manager, click **Try the preview** on the green bar.
 
 > [!NOTE]

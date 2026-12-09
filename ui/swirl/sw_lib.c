@@ -886,25 +886,35 @@ sw_launch sw_lib_launch_default(void) {
    a choice made on the console (in the game's stat) always wins over it. */
 #define LAUNCH_DAT_MAX 4100
 static uint8_t launch_dat[LAUNCH_DAT_MAX];
+static uint8_t launch_vmax[LAUNCH_DAT_MAX];
 static int launch_dat_n;
 
 void sw_lib_load_launch_dat(void) {
   launch_dat_n = 0;
   file_t fd = fs_open("/cd/LAUNCH.DAT", O_RDONLY);
   if (fd == FILEHND_INVALID) return;
-  static uint8_t buf[LAUNCH_DAT_MAX + 8];
+  static uint8_t buf[2 * LAUNCH_DAT_MAX + 8];
   const int got = (int)fs_read(fd, buf, sizeof(buf));
   fs_close(fd);
-  launch_dat_n = got > 0 ? sw_launch_dat_parse(buf, got, launch_dat, LAUNCH_DAT_MAX) : 0;
-  int set = 0;
-  for (int i = 0; i < launch_dat_n; i++) set += (launch_dat[i] & (SW_LAUNCH_BOOT_SET | SW_LAUNCH_VIDEO_SET)) != 0;
-  sw_trace("LAUNCH.DAT: %d slots, %d games with a start chosen in Card Manager", launch_dat_n, set);
+  launch_dat_n = got > 0 ? sw_launch_dat_parse(buf, got, launch_dat, LAUNCH_DAT_MAX, launch_vmax) : 0;
+  int set = 0, ranges = 0;
+  for (int i = 0; i < launch_dat_n; i++) {
+    set += (launch_dat[i] & (SW_LAUNCH_BOOT_SET | SW_LAUNCH_VIDEO_SET)) != 0;
+    ranges += launch_vmax[i] != 0;
+  }
+  sw_trace("LAUNCH.DAT: %d slots, %d games with a start chosen in Card Manager, %d with a VMU block range", launch_dat_n, set, ranges);
 }
 
 static uint8_t launch_pc_flags(const sw_game *g) {
   if (!g || !g->item) return 0;
   const unsigned slot = g->item->slot_num;
   return slot < (unsigned)launch_dat_n ? launch_dat[slot] : 0;
+}
+
+int sw_lib_vmu_max(const sw_game *g) {
+  if (!g || !g->item) return 0;
+  const unsigned slot = g->item->slot_num;
+  return slot < (unsigned)launch_dat_n ? launch_vmax[slot] : 0;
 }
 
 int sw_lib_launch_from_pc(const sw_game *g) { return (launch_pc_flags(g) & (SW_LAUNCH_BOOT_SET | SW_LAUNCH_VIDEO_SET)) != 0; }

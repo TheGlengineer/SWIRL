@@ -143,23 +143,40 @@ static int check(const char *path) {
       const uint8_t good[] = {'S', 'W', 'L', 'N', 1, 0, 5, 0, 0, 0, 0, 0x64, 0x40};
       uint8_t slots[16];
       memset(slots, 0xEE, sizeof(slots));
-      if (sw_launch_dat_parse(good, (int)sizeof(good), slots, 16) != 5 || slots[3] != 0x64 || slots[4] != 0x40 || slots[0] != 0 || slots[5] != 0xEE) {
+      if (sw_launch_dat_parse(good, (int)sizeof(good), slots, 16, NULL) != 5 || slots[3] != 0x64 || slots[4] != 0x40 || slots[0] != 0 || slots[5] != 0xEE) {
         printf("  LAUNCH.DAT is not read as written\n");
         return 1;
       }
-      if (sw_launch_dat_parse(good, (int)sizeof(good) - 2, slots, 16) != 3) {
+      if (sw_launch_dat_parse(good, (int)sizeof(good) - 2, slots, 16, NULL) != 3) {
         printf("  a short LAUNCH.DAT must give the slots that are there\n");
         return 1;
       }
-      if (sw_launch_dat_parse(good, (int)sizeof(good), slots, 2) != 2) {
+      if (sw_launch_dat_parse(good, (int)sizeof(good), slots, 2, NULL) != 2) {
         printf("  LAUNCH.DAT must not be read past the room given\n");
         return 1;
       }
       uint8_t bad[sizeof(good)];
       memcpy(bad, good, sizeof(good));
-      bad[4] = 2;
-      if (sw_launch_dat_parse(bad, (int)sizeof(bad), slots, 16) != 0 || sw_launch_dat_parse((const uint8_t *)"OPENMENU", 8, slots, 16) != 0 || sw_launch_dat_parse(good, 5, slots, 16) != 0) {
+      bad[4] = 3;
+      if (sw_launch_dat_parse(bad, (int)sizeof(bad), slots, 16, NULL) != 0 || sw_launch_dat_parse((const uint8_t *)"OPENMENU", 8, slots, 16, NULL) != 0 || sw_launch_dat_parse(good, 5, slots, 16, NULL) != 0) {
         printf("  a LAUNCH.DAT of another version, or a file that is not one, must give nothing\n");
+        return 1;
+      }
+      /* version 2 (2.18.0-beta.2): the tops of the VMU block ranges follow the start bytes */
+      const uint8_t two[] = {'S', 'W', 'L', 'N', 2, 0, 4, 0, 0, 0, 0x40, 0, 0, 0, 0, 38};
+      uint8_t vmax[16];
+      memset(vmax, 0xEE, sizeof(vmax));
+      if (sw_launch_dat_parse(two, (int)sizeof(two), slots, 16, vmax) != 4 || slots[2] != 0x40 || vmax[3] != 38 || vmax[2] != 0 || vmax[4] != 0 || vmax[15] != 0) {
+        printf("  a version 2 LAUNCH.DAT must give the start bytes and the block ranges\n");
+        return 1;
+      }
+      if (sw_launch_dat_parse(two, (int)sizeof(two) - 1, slots, 16, vmax) != 4 || vmax[3] != 0 || vmax[2] != 0) {
+        printf("  a version 2 LAUNCH.DAT cut short must give the ranges that are there and no more\n");
+        return 1;
+      }
+      memset(vmax, 0xEE, sizeof(vmax));
+      if (sw_launch_dat_parse(good, (int)sizeof(good), slots, 16, vmax) != 5 || vmax[0] != 0 || vmax[4] != 0) {
+        printf("  a version 1 LAUNCH.DAT has no block ranges\n");
         return 1;
       }
     }

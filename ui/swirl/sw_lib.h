@@ -159,7 +159,10 @@ void sw_lib_load_launch_dat(void);           /* reads /cd/LAUNCH.DAT; a missing 
    Returns the number of slots taken in, 0 for a file that is not one. */
 #define SW_LAUNCH_BOOT_SET 0x20
 #define SW_LAUNCH_VIDEO_SET 0x40
-int sw_launch_dat_parse(const uint8_t *data, int len, uint8_t *out, int cap);
+int sw_launch_dat_parse(const uint8_t *data, int len, uint8_t *out, int cap, uint8_t *vmax);
+/* The top of a game's VMU block range from LAUNCH.DAT, 0 for none. Never from the META record: its spare
+   byte holds stray values in the community database (2.18.0-beta.1 read it and showed ranges nobody set). */
+int sw_lib_vmu_max(const sw_game *g);
 
 /* the most recently played game, or -1 */
 int sw_lib_last_played(void);

@@ -80,7 +80,7 @@ func TestLaunchDat(t *testing.T) {
 	if err != nil {
 		t.Fatal("LAUNCH.DAT not on the menu disc: ", err)
 	}
-	want := []byte{'S', 'W', 'L', 'N', 1, 0, 5, 0, 0, 0, 0, 0x20 | 0x40 | 4, 0x40}
+	want := []byte{'S', 'W', 'L', 'N', 2, 0, 5, 0, 0, 0, 0, 0x20 | 0x40 | 4, 0x40, 0, 0, 0, 0, 0}
 	if !bytes.Equal(b, want) {
 		t.Fatalf("LAUNCH.DAT % x, want % x", b, want)
 	}
@@ -105,26 +105,68 @@ func TestLaunchDat(t *testing.T) {
 	}
 }
 
-// A VMU block range ("10-38") lives in the META record's spare byte and survives a write and a read; a top
-// that is not above the bottom is no range.
+// A VMU block range ("10-38") is kept in games.json and travels in LAUNCH.DAT. It never touches the META
+// record's spare byte, and a value already there is never read as a range: the community database holds
+// stray values in that byte, and 2.18.0-beta.1 showed them as ranges nobody had typed.
 func TestMetaVMURange(t *testing.T) {
-	m := decodeMeta(encodeMeta(Meta{Players: 1, VMUBlocks: 10, VMUMax: 38, Description: "x"}))
-	if m.VMUBlocks != 10 || m.VMUMax != 38 {
-		t.Fatalf("range lost: %+v", m)
-	}
-	b := encodeMeta(Meta{VMUBlocks: 10, VMUMax: 38})
-	if b[1] != 10 || b[2] != 38 || b[3] != 0 {
+	b := encodeMeta(Meta{Players: 1, VMUBlocks: 10, VMUMax: 38, Description: "x"})
+	if b[1] != 10 || b[2] != 0 || b[3] != 0 {
 		t.Fatalf("record bytes % x", b[:8])
 	}
-	for _, c := range []Meta{{VMUBlocks: 10, VMUMax: 10}, {VMUBlocks: 10, VMUMax: 4}, {VMUBlocks: 0, VMUMax: 20}, {VMUBlocks: 10}} {
-		if b := encodeMeta(c); b[2] != 0 || decodeMeta(b).VMUMax != 0 {
-			t.Fatalf("%+v kept a range: % x", c, b[:4])
+	for _, stray := range []byte{7, 37, 133, 255} {
+		raw := encodeMeta(Meta{VMUBlocks: 5})
+		raw[2] = stray
+		if m := decodeMeta(raw); m.VMUMax != 0 || m.VMUBlocks != 5 {
+			t.Fatalf("a stray spare byte %d became a range: %+v", stray, m)
 		}
 	}
-	// a record from another tool with a stray value in the spare byte below the block count shows no range
-	raw := encodeMeta(Meta{VMUBlocks: 20})
-	raw[2] = 7
-	if decodeMeta(raw).VMUMax != 0 {
-		t.Fatal("a stray spare byte became a range")
+	for _, c := range []struct {
+		m    Meta
+		want byte
+	}{
+		{Meta{VMUBlocks: 10, VMUMax: 38}, 38},
+		{Meta{VMUBlocks: 10, VMUMax: 10}, 0},
+		{Meta{VMUBlocks: 10, VMUMax: 4}, 0},
+		{Meta{VMUBlocks: 0, VMUMax: 20}, 0},
+		{Meta{VMUBlocks: 10}, 0},
+	} {
+		m := c.m
+		if got := launchVMUMax(&GameEdit{Meta: &m}); got != c.want {
+			t.Fatalf("%+v: top %d, want %d", c.m, got, c.want)
+		}
+	}
+	if launchVMUMax(nil) != 0 || launchVMUMax(&GameEdit{}) != 0 {
+		t.Fatal("no edit must be no range")
+	}
+
+	// through the Edit window's save and an Update SWIRL: the range is on the disc in LAUNCH.DAT, reads back
+	// in the editor, and the game's META record keeps a clean spare byte
+	t.Setenv("LOCALAPPDATA", t.TempDir())
+	t.Setenv("XDG_CACHE_HOME", os.Getenv("LOCALAPPDATA"))
+	t.Setenv("HOME", os.Getenv("LOCALAPPDATA"))
+	logf := func(string, ...any) {}
+	card := t.TempDir()
+	writeTestCDI(t, filepath.Join(card, "02", "disc.cdi"), "FIRST GAME", "T-00001N")
+	writeTestCDI(t, filepath.Join(card, "03", "disc.cdi"), "SECOND GAME", "T-00002N")
+	if err := SaveGame(SaveGameRequest{Root: card, Folder: "03", Name: "SECOND GAME", Serial: "T-00002N", Region: "JUE", VGA: true, Date: "20000101", Meta: Meta{Players: 1, VMUBlocks: 10, VMUMax: 38}}); err != nil {
+		t.Fatal(err)
+	}
+	if err := installSwirl(card, "", false, logf); err != nil {
+		t.Fatal(err)
+	}
+	ld, err := readDiscFile(filepath.Join(card, "01"), "LAUNCH.DAT", 1<<20)
+	if err != nil {
+		t.Fatal("LAUNCH.DAT not on the menu disc: ", err)
+	}
+	want := []byte{'S', 'W', 'L', 'N', 2, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 38}
+	if !bytes.Equal(ld, want) {
+		t.Fatalf("LAUNCH.DAT % x, want % x", ld, want)
+	}
+	det, err := GetGameDetail(card, "03")
+	if err != nil || det.Meta.VMUBlocks != 10 || det.Meta.VMUMax != 38 {
+		t.Fatalf("the editor lost the range: %+v %v", det.Meta, err)
+	}
+	if det, _ := GetGameDetail(card, "02"); det.Meta.VMUMax != 0 {
+		t.Fatalf("folder 02 took a range it was not given: %+v", det.Meta)
 	}
 }

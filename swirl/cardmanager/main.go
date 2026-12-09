@@ -31,7 +31,7 @@ var webFS embed.FS
 //go:embed assets/whatsnew.txt
 var whatsNew embed.FS
 
-const version = "2.18.0-beta.1"
+const version = "2.18.0-beta.2"
 
 // lastScan keeps the most recent scan of each card root for /api/pending (root -> *Card)
 var lastScan sync.Map

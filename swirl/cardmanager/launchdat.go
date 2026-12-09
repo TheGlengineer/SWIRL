@@ -6,8 +6,9 @@ package main
 // the game's starting point. A choice made on the console (X on the game page) still wins, and the file is
 // optional: without it every game starts as the System settings say.
 //
-// Layout (ui/swirl/sw_lib.h): "SWLN", u16 version 1, u16 count, then count bytes indexed by slot number:
-// bit 2 Game default video with bit 6 (video chosen), bits 3-4 the boot mode with bit 5 (boot chosen).
+// Layout (ui/swirl/sw_lib.h): "SWLN", u16 version 2, u16 count, then count bytes indexed by slot number:
+// bit 2 Game default video with bit 6 (video chosen), bits 3-4 the boot mode with bit 5 (boot chosen);
+// then count more bytes, the top of each game's VMU block range (0 for none). Version 1 had no second run.
 
 import (
 	"encoding/binary"
@@ -57,7 +58,17 @@ func launchFlags(e *GameEdit) byte {
 	return f
 }
 
-// buildLaunchDat makes the file for the card's games, or nil when no game has a choice.
+// launchVMUMax is the top of a game's VMU block range as typed in the Edit window, 0 for none.
+func launchVMUMax(e *GameEdit) byte {
+	if e == nil || e.Meta == nil {
+		return 0
+	}
+	return byte(vmuMax(clamp(e.Meta.VMUBlocks, 0, 255), clamp(e.Meta.VMUMax, 0, 255)))
+}
+
+// buildLaunchDat makes the file for the card's games, or nil when no game has a choice or a block range.
+// Version 2 (2.18.0-beta.2): after the count start bytes come count bytes with the top of each game's VMU
+// block range.
 func buildLaunchDat(c *Card, edits *editStore) []byte {
 	max, any := 0, false
 	for _, g := range c.Games {
@@ -66,6 +77,7 @@ func buildLaunchDat(c *Card, edits *editStore) []byte {
 		}
 	}
 	slots := make([]byte, max+1)
+	tops := make([]byte, max+1)
 	for _, g := range c.Games {
 		e := edits.Games[g.Folder]
 		if e == nil || e.Product != g.Product || g.Slot <= 0 {
@@ -75,15 +87,19 @@ func buildLaunchDat(c *Card, edits *editStore) []byte {
 			slots[g.Slot] = f
 			any = true
 		}
+		if t := launchVMUMax(e); t != 0 {
+			tops[g.Slot] = t
+			any = true
+		}
 	}
 	if !any {
 		return nil
 	}
-	out := make([]byte, 8, 8+len(slots))
+	out := make([]byte, 8, 8+2*len(slots))
 	copy(out, "SWLN")
-	binary.LittleEndian.PutUint16(out[4:], 1)
+	binary.LittleEndian.PutUint16(out[4:], 2)
 	binary.LittleEndian.PutUint16(out[6:], uint16(len(slots)))
-	return append(out, slots...)
+	return append(append(out, slots...), tops...)
 }
 
 // addLaunchDat writes LAUNCH.DAT into the menu disc's files, and takes an old one off when no game has a
@@ -101,12 +117,16 @@ func addLaunchDat(root string, c *Card, data string, log Logger) error {
 	if err := os.WriteFile(filepath.Join(data, launchDatName), b, 0o644); err != nil {
 		return err
 	}
-	n := 0
-	for _, f := range b[8:] {
-		if f != 0 {
+	count := int(binary.LittleEndian.Uint16(b[6:]))
+	n, r := 0, 0
+	for i := 0; i < count; i++ {
+		if b[8+i] != 0 {
 			n++
 		}
+		if b[8+count+i] != 0 {
+			r++
+		}
 	}
-	log("Added the start settings of %d games", n)
+	log("Added the start settings of %d games and the VMU block range of %d", n, r)
 	return nil
 }

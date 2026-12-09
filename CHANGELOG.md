@@ -3,6 +3,18 @@
 SWIRL (the menu) and SWIRL Card Manager share one version number. Card Manager patch releases (2.11.1)
 may ship without menu changes; the menu then keeps its major.minor version (2.11).
 
+## [2.18.0-beta.2]
+
+One fix to beta 1, found the first time the beta met a real card. Everything else, and the list of what I need checked, is under [beta 1](#2180-beta1) below and has not changed.
+
+**Fixed: VMU block ranges nobody typed.** Beta 1 showed lines like "Needs 5 to 37 VMU blocks" and "Needs 3 to 134 VMU blocks" on game pages, and the same ranges in the Edit window's VMU blocks box. Beta 1 kept the top of a range in a spare byte of the game's info record, on the understanding that the byte was empty. In the community art and info database it is not: on my own card 20 of 52 games carry a stray value there. A range now comes only from what you type in the Edit window. It is kept with your other edits and travels to the Dreamcast in `LAUNCH.DAT` (now version 2), and the spare byte is never read or written.
+
+**If you used beta 1:** Update SWIRL from this version and the wrong ranges are gone from the Dreamcast. If you saved a game in beta 1's Edit window while its VMU blocks box showed a range you had not typed, that range was saved as yours: open the game again and set the box back to the plain number.
+
+**Tested on:** a copy of my own card's menu data (47 games, 53 discs) in the emulator: beta 1 shows "Needs 5 to 37 VMU blocks" for 18 Wheeler, this version shows "Needs 5 VMU blocks"; a range typed in the Edit window shows on that game's page and on no other. The Go suite with the range check rewritten (a stray byte is never a range; the range is on the disc in LAUNCH.DAT; the info record's spare byte stays clean) and the host checks with the version 2 reader. Still not on a console.
+
+**Also:** the screenshots in the README and the docs are retaken from 2.18 with my own card's library.
+
 ## [2.18.0-beta.1]
 
 The 2.18 beta, and a request for help. Everything below was built and proven in the emulator and the automated tests. None of it has run on a real Dreamcast yet, and some of it cannot be proven any other way: the emulator starts any game whatever the menu asks for. So this goes to the preview channel first, and 2.18.0 follows when the list under **What I need checked** has answers.
@@ -61,7 +73,7 @@ The rest of what people asked for in the launch thread that can be built without
 ### Card Manager
 
 - **Edit window: Start with and Video** for a game, or As set in System. Written to `LAUNCH.DAT` at Update SWIRL, one byte per slot. For a game with several discs, set them on disc 1. (GoldenGuy444)
-- **Edit window: VMU blocks takes a range.** `10-38` used to turn into 0 without a word, because the box only took a number. It now takes a number or a range, says so when it gets something else, and keeps the top of the range in the META record's spare byte, which openMenu ignores.
+- **Edit window: VMU blocks takes a range.** `10-38` used to turn into 0 without a word, because the box only took a number. It now takes a number or a range, says so when it gets something else, and keeps the top of the range in the META record's spare byte, which openMenu ignores. (Changed in beta 2: the range travels in `LAUNCH.DAT`; that byte is not empty in the community database.)
 - **Remove CodeBreaker takes it off the menu disc** at the next Update SWIRL. Until now a disc that already carried it kept it, although the question said otherwise.
 - The second logo sheet (`HDRLOGOA.PVR`): the three logos without their white ground, the swirl with its own transparency.
 - **Questions people ask**: a short [FAQ](docs/FAQ.md) for anyone new to SWIRL or GDEMU, from questions in the launch thread that went unanswered. 15 new window strings and 10 menu strings in five languages.
